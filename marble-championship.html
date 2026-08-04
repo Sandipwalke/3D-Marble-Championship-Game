@@ -1828,19 +1828,72 @@
                 gameState.marbles.push(marble);
             });
 
-            // Create gems
-            for (let i = 0; i < 30; i++) {
+            // Create gems at different heights for more strategic gameplay
+            const gemTypes = [
+                { y: 1.8, count: 20, desc: 'ground' },      // Ground level gems
+                { y: 4, count: 15, desc: 'elevated' },        // Medium height gems near obstacles
+                { y: 7, count: 10, desc: 'high' },           // High gems requiring navigation
+                { y: 12, count: 5, desc: 'floating' }        // Floating challenge gems
+            ];
+            
+            gemTypes.forEach(type => {
+                for (let i = 0; i < type.count; i++) {
+                    const gem = new THREE.Mesh(
+                        new THREE.OctahedronGeometry(0.7, 0),
+                        new THREE.MeshStandardMaterial({
+                            color: type.desc === 'floating' ? 0x00ffff : 
+                                   type.desc === 'high' ? 0xff66ff : 
+                                   type.desc === 'elevated' ? 0x66ff66 : 0xffd700,
+                            emissive: type.desc === 'floating' ? 0x00aaaa : 
+                                      type.desc === 'high' ? 0xaa00aa : 
+                                      type.desc === 'elevated' ? 0x00aa00 : 0xffaa00, 
+                            emissiveIntensity: 0.6,
+                            metalness: 0.8, roughness: 0.2
+                        })
+                    );
+                    
+                    // Position gems strategically around the arena
+                    const angle = Math.random() * Math.PI * 2;
+                    const dist = 25 + Math.random() * 45;
+                    
+                    // Add some randomization to height
+                    const yOffset = (Math.random() - 0.5) * 2;
+                    
+                    gem.position.set(
+                        Math.cos(angle) * dist, 
+                        type.y + yOffset, 
+                        Math.sin(angle) * dist
+                    );
+                    gem.userData.collected = false;
+                    gem.userData.baseY = gem.position.y;
+                    gem.userData.animOffset = Math.random() * Math.PI * 2;
+                    gem.userData.type = type.desc;
+                    gemsGroup.add(gem);
+                }
+            });
+            
+            // Add gem spawn points on/around obstacles for extra challenge
+            // These gems are worth more points
+            for (let i = 0; i < 8; i++) {
+                const angle = (i / 8) * Math.PI * 2;
+                const dist = 55 + Math.random() * 25;
                 const gem = new THREE.Mesh(
-                    new THREE.OctahedronGeometry(0.7, 0),
+                    new THREE.OctahedronGeometry(1, 0),
                     new THREE.MeshStandardMaterial({
-                        color: 0xffd700, emissive: 0xffaa00, emissiveIntensity: 0.5,
-                        metalness: 0.8, roughness: 0.2
+                        color: 0xff0000, emissive: 0xff0000, emissiveIntensity: 0.8,
+                        metalness: 1, roughness: 0.1
                     })
                 );
-                const angle = Math.random() * Math.PI * 2;
-                const dist = 15 + Math.random() * 35;
-                gem.position.set(Math.cos(angle) * dist, 1.8, Math.sin(angle) * dist);
+                gem.position.set(
+                    Math.cos(angle) * dist,
+                    8 + Math.random() * 6,
+                    Math.sin(angle) * dist
+                );
                 gem.userData.collected = false;
+                gem.userData.baseY = gem.position.y;
+                gem.userData.animOffset = Math.random() * Math.PI * 2;
+                gem.userData.type = 'bonus';
+                gem.userData.points = 25; // Bonus gems worth 25 points
                 gemsGroup.add(gem);
             }
 
@@ -2110,24 +2163,39 @@
         function checkCollisions() {
             gameState.marbles.forEach(m => {
                 gemsGroup.children.forEach(g => {
-                    if (!g.userData.collected && m.mesh.position.distanceTo(g.position) < 2.8) {
-                        g.userData.collected = true;
-                        g.visible = false;
-                        m.score += 10;
-                        createCollectEffect(g.position.clone(), m.team.color);
-                        updateScoreboard();
+                    if (!g.userData.collected) {
+                        // Calculate distance based on actual marble height (1.8)
+                        const dist3D = m.mesh.position.distanceTo(g.position);
+                        // Require marble to be closer to elevated gems (they're harder to collect)
+                        const requiredDist = g.userData.type === 'bonus' ? 4.5 : 
+                                            g.userData.type === 'floating' ? 4 : 
+                                            g.userData.type === 'high' ? 3.5 : 
+                                            g.userData.type === 'elevated' ? 3 : 2.8;
+                        
+                        if (dist3D < requiredDist) {
+                            g.userData.collected = true;
+                            g.visible = false;
+                            
+                            // Award points based on gem type
+                            const points = g.userData.points || 10;
+                            m.score += points;
+                            
+                            createCollectEffect(g.position.clone(), m.team.color, points);
+                            updateScoreboard();
+                        }
                     }
                 });
             });
         }
 
-        function createCollectEffect(pos, color) {
+        function createCollectEffect(pos, color, points = 10) {
             const g = new THREE.Group();
-            for (let i = 0; i < 10; i++) {
-                const p = new THREE.Mesh(new THREE.SphereGeometry(0.15, 8, 8),
+            const particleCount = points >= 25 ? 20 : points >= 15 ? 15 : 10;
+            for (let i = 0; i < particleCount; i++) {
+                const p = new THREE.Mesh(new THREE.SphereGeometry(0.2, 8, 8),
                     new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 1 }));
                 p.position.copy(pos);
-                p.userData.vel = new THREE.Vector3((Math.random() - 0.5) * 7, Math.random() * 5, (Math.random() - 0.5) * 7);
+                p.userData.vel = new THREE.Vector3((Math.random() - 0.5) * 8, Math.random() * 6 + 2, (Math.random() - 0.5) * 8);
                 g.add(p);
             }
             scene.add(g);
@@ -2137,7 +2205,7 @@
                 if (life >= 1) { scene.remove(g); return; }
                 g.children.forEach(p => {
                     p.position.add(p.userData.vel.clone().multiplyScalar(0.05));
-                    p.userData.vel.y -= 0.25;
+                    p.userData.vel.y -= 0.3;
                     p.material.opacity = 1 - life;
                 });
                 requestAnimationFrame(anim);
@@ -2239,8 +2307,13 @@
             if (gemsGroup) {
                 gemsGroup.children.forEach((g, i) => {
                     if (!g.userData.collected) {
-                        g.rotation.y = time * 2.5 + i;
-                        g.position.y = 1.8 + Math.sin(time * 3.5 + i) * 0.35;
+                        g.rotation.y = time * 2.5 + (g.userData.animOffset || 0);
+                        // Bob at the gem's specific base height with type-dependent amplitude
+                        const amp = g.userData.type === 'bonus' ? 0.8 : 
+                                   g.userData.type === 'floating' ? 0.6 : 
+                                   g.userData.type === 'high' ? 0.5 : 
+                                   g.userData.type === 'elevated' ? 0.4 : 0.35;
+                        g.position.y = g.userData.baseY + Math.sin(time * (g.userData.type === 'bonus' ? 4 : 3.5) + (g.userData.animOffset || 0)) * amp;
                     }
                 });
             }
