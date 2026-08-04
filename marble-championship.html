@@ -211,8 +211,26 @@
             color: #00ffcc;
             text-transform: uppercase;
             letter-spacing: 6px;
-            margin-bottom: 30px;
+            margin-bottom: 20px;
             text-shadow: 0 0 30px #00ffcc;
+        }
+        .pre-match-teams {
+            display: flex;
+            align-items: center;
+            gap: 40px;
+            margin-bottom: 30px;
+            font-family: 'Russo One', sans-serif;
+            font-size: 32px;
+        }
+        .pre-match-team {
+            padding: 15px 30px;
+            border-radius: 15px;
+            background: rgba(20, 20, 50, 0.9);
+            border: 3px solid;
+        }
+        .pre-match-vs {
+            color: #ffd700;
+            font-size: 24px;
         }
         .pre-match-content {
             display: flex;
@@ -590,6 +608,7 @@
     <!-- Pre-Match Overlay -->
     <div id="pre-match-overlay">
         <div class="pre-match-title" id="pre-match-title">🏆 GROUP STAGE</div>
+        <div class="pre-match-teams" id="pre-match-teams"></div>
         <div class="pre-match-content">
             <div class="leaderboard-section">
                 <div class="section-title">📊 Championship Standings</div>
@@ -1043,6 +1062,10 @@
         function showPreMatchOverlay(phase, matchInfo) {
             const overlay = document.getElementById('pre-match-overlay');
             const title = document.getElementById('pre-match-title');
+            const teamsDiv = document.getElementById('pre-match-teams');
+            
+            // Hide teams div for group stage
+            teamsDiv.style.display = 'none';
             
             switch(phase) {
                 case 'group':
@@ -1050,9 +1073,23 @@
                     break;
                 case 'semi':
                     title.textContent = '⚡ SEMI-FINALS';
+                    // Show competing teams
+                    teamsDiv.style.display = 'flex';
+                    teamsDiv.innerHTML = `
+                        <div class="pre-match-team" style="border-color: #${matchInfo.team1.color.toString(16).padStart(6, '0')}">${matchInfo.team1.name}</div>
+                        <div class="pre-match-vs">VS</div>
+                        <div class="pre-match-team" style="border-color: #${matchInfo.team2.color.toString(16).padStart(6, '0')}">${matchInfo.team2.name}</div>
+                    `;
                     break;
                 case 'final':
                     title.textContent = '🏆 THE GRAND FINAL';
+                    // Show competing teams
+                    teamsDiv.style.display = 'flex';
+                    teamsDiv.innerHTML = `
+                        <div class="pre-match-team" style="border-color: #${matchInfo.team1.color.toString(16).padStart(6, '0')}">${matchInfo.team1.name}</div>
+                        <div class="pre-match-vs">VS</div>
+                        <div class="pre-match-team" style="border-color: #${matchInfo.team2.color.toString(16).padStart(6, '0')}">${matchInfo.team2.name}</div>
+                    `;
                     break;
             }
             
