@@ -1378,9 +1378,9 @@
                 
                 html += `
                     <div class="schedule-match ${isCompleted ? 'completed' : ''} ${isCurrent ? 'current' : ''}">
-                        <span style="color: #${t1.color.toString(16).padStart(6, '0')}">${t1.name.split(' ')[1]}</span>
+                        <span style="color: #${t1.color.toString(16).padStart(6, '0')}">${t1.name}</span>
                         <span class="match-vs">VS</span>
-                        <span style="color: #${t2.color.toString(16).padStart(6, '0')}">${t2.name.split(' ')[1]}</span>
+                        <span style="color: #${t2.color.toString(16).padStart(6, '0')}">${t2.name}</span>
                         ${resultText ? `<span class="match-result">${resultText}</span>` : ''}
                     </div>
                 `;
