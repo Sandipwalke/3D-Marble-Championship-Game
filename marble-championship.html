@@ -888,8 +888,218 @@
             ]
         };
 
+        // Audio System
+        let audioCtx = null;
+
+        function initAudio() {
+            try {
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            } catch (e) {
+                console.log('Web Audio API not supported');
+            }
+        }
+
+        function playDrumroll() {
+            if (!audioCtx) return;
+            const duration = 3;
+            const now = audioCtx.currentTime;
+            
+            // Create drumroll effect with multiple quick beats
+            for (let i = 0; i < 30; i++) {
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                const filter = audioCtx.createBiquadFilter();
+                
+                osc.type = 'square';
+                osc.frequency.value = 80 + Math.random() * 40;
+                
+                filter.type = 'lowpass';
+                filter.frequency.value = 200;
+                
+                gain.gain.setValueAtTime(0.15, now + i * 0.08);
+                gain.gain.exponentialDecayTo = 0.01;
+                gain.gain.setTargetAtTime(0.01, now + i * 0.08 + 0.02, 0.02);
+                
+                osc.connect(filter);
+                filter.connect(gain);
+                gain.connect(audioCtx.destination);
+                
+                osc.start(now + i * 0.08);
+                osc.stop(now + i * 0.08 + 0.1);
+            }
+            
+            // Crescendo
+            const crescendo = audioCtx.createGain();
+            crescendo.gain.setValueAtTime(0.01, now);
+            crescendo.gain.linearRampToValueAtTime(0.3, now + duration);
+            crescendo.connect(audioCtx.destination);
+        }
+
+        function playWhistle() {
+            if (!audioCtx) return;
+            const now = audioCtx.currentTime;
+            
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(800, now);
+            osc.frequency.linearRampToValueAtTime(1200, now + 0.15);
+            osc.frequency.linearRampToValueAtTime(600, now + 0.4);
+            
+            gain.gain.setValueAtTime(0.4, now);
+            gain.gain.linearRampToValueAtTime(0.3, now + 0.2);
+            gain.gain.linearRampToValueAtTime(0, now + 0.5);
+            
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            
+            osc.start(now);
+            osc.stop(now + 0.5);
+        }
+
+        function playCheer() {
+            if (!audioCtx) return;
+            const now = audioCtx.currentTime;
+            
+            // Create crowd cheer with noise and multiple frequencies
+            const bufferSize = audioCtx.sampleRate * 1.5;
+            const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+            const data = buffer.getChannelData(0);
+            
+            for (let i = 0; i < bufferSize; i++) {
+                data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufferSize * 0.3));
+            }
+            
+            const noise = audioCtx.createBufferSource();
+            noise.buffer = buffer;
+            
+            const filter = audioCtx.createBiquadFilter();
+            filter.type = 'bandpass';
+            filter.frequency.value = 800;
+            filter.Q.value = 0.5;
+            
+            const gain = audioCtx.createGain();
+            gain.gain.setValueAtTime(0.4, now);
+            gain.gain.linearRampToValueAtTime(0.6, now + 0.3);
+            gain.gain.linearRampToValueAtTime(0.3, now + 1);
+            gain.gain.linearRampToValueAtTime(0, now + 1.5);
+            
+            // Add tonal component for "oooh" effect
+            const osc1 = audioCtx.createOscillator();
+            const osc2 = audioCtx.createOscillator();
+            const oscGain = audioCtx.createGain();
+            
+            osc1.type = 'sine';
+            osc1.frequency.value = 350;
+            osc2.type = 'sine';
+            osc2.frequency.value = 440;
+            
+            oscGain.gain.setValueAtTime(0.15, now);
+            oscGain.gain.linearRampToValueAtTime(0.25, now + 0.3);
+            oscGain.gain.linearRampToValueAtTime(0, now + 1.5);
+            
+            noise.connect(filter);
+            filter.connect(gain);
+            gain.connect(audioCtx.destination);
+            
+            osc1.connect(oscGain);
+            osc2.connect(oscGain);
+            oscGain.connect(audioCtx.destination);
+            
+            noise.start(now);
+            osc1.start(now);
+            osc2.start(now);
+            osc1.stop(now + 1.5);
+            osc2.stop(now + 1.5);
+        }
+
+        function playCollect() {
+            if (!audioCtx) return;
+            const now = audioCtx.currentTime;
+            
+            // Bright chime sound
+            const frequencies = [523, 659, 784, 1047];
+            
+            frequencies.forEach((freq, i) => {
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                
+                osc.type = 'sine';
+                osc.frequency.value = freq;
+                
+                gain.gain.setValueAtTime(0.2, now + i * 0.05);
+                gain.gain.exponentialRampToValueAtTime(0.01, now + i * 0.05 + 0.3);
+                
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                
+                osc.start(now + i * 0.05);
+                osc.stop(now + i * 0.05 + 0.4);
+            });
+        }
+
+        function playExcitement() {
+            if (!audioCtx) return;
+            const now = audioCtx.currentTime;
+            
+            // Quick ascending notes
+            const notes = [400, 500, 600, 800];
+            
+            notes.forEach((freq, i) => {
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                
+                osc.type = 'triangle';
+                osc.frequency.value = freq;
+                
+                gain.gain.setValueAtTime(0.15, now + i * 0.08);
+                gain.gain.exponentialRampToValueAtTime(0.01, now + i * 0.08 + 0.15);
+                
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                
+                osc.start(now + i * 0.08);
+                osc.stop(now + i * 0.08 + 0.2);
+            });
+        }
+
+        function playCymbal() {
+            if (!audioCtx) return;
+            const now = audioCtx.currentTime;
+            
+            // High frequency noise burst
+            const bufferSize = audioCtx.sampleRate * 0.5;
+            const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+            const data = buffer.getChannelData(0);
+            
+            for (let i = 0; i < bufferSize; i++) {
+                data[i] = (Math.random() * 2 - 1);
+            }
+            
+            const noise = audioCtx.createBufferSource();
+            noise.buffer = buffer;
+            
+            const filter = audioCtx.createBiquadFilter();
+            filter.type = 'highpass';
+            filter.frequency.value = 3000;
+            
+            const gain = audioCtx.createGain();
+            gain.gain.setValueAtTime(0.5, now);
+            gain.gain.exponentialRampToValueAtTime(0.01, now + 0.5);
+            
+            noise.connect(filter);
+            filter.connect(gain);
+            gain.connect(audioCtx.destination);
+            
+            noise.start(now);
+        }
+
         function init() {
             try {
+                // Initialize audio context
+                initAudio();
+
                 TEAMS.forEach(t => {
                     gameState.groupResults[t.id] = { wins: 0, losses: 0, points: 0, gemsCollected: 0, matches: 0 };
                 });
@@ -2073,7 +2283,12 @@
             document.getElementById('timer-value').textContent = gameState.matchTime;
             updateScoreboard();
 
-            speak(randomPhrase(COMMENTARY_PHRASES.start));
+            // Play drumroll then whistle for match start
+            playDrumroll();
+            setTimeout(() => {
+                playWhistle();
+                speak(randomPhrase(COMMENTARY_PHRASES.start));
+            }, 2500);
             runMatch();
         }
 
@@ -2092,6 +2307,7 @@
                 // Check for lead change
                 if (leading && gameState.lastLeadTeam !== leading.team.id) {
                     if (gameState.lastLeadTeam !== null) {
+                        playExcitement();
                         speak(randomPhrase(COMMENTARY_PHRASES.leadChange).replace('{team}', leading.team.name));
                     }
                     gameState.lastLeadTeam = leading.team.id;
@@ -2136,6 +2352,10 @@
                 scores: [winner.score, loser.score],
                 winner: winner.team.name
             });
+
+            // Play whistle and cheer for match end
+            playWhistle();
+            setTimeout(() => playCheer(), 500);
 
             // Post-match commentary
             setCommentaryStyle('post-match');
@@ -2256,6 +2476,12 @@
 
             champion.team.wins++;
             champion.team.points += 3;
+
+            // Play championship ending sounds - whistle, cymbal, big cheer
+            playWhistle();
+            setTimeout(() => playCymbal(), 500);
+            setTimeout(() => playCheer(), 1000);
+            setTimeout(() => playExcitement(), 2000);
 
             setCommentaryStyle('post-match');
             speak(`THE WORLD CHAMPION IS ${champion.team.name.toUpperCase()}!`);
@@ -2434,6 +2660,9 @@
                             
                             createCollectEffect(g.position.clone(), m.team.color, points);
                             updateScoreboard();
+                            
+                            // Play collect sound
+                            playCollect();
                             
                             // Commentary for gem collection (random, not every time)
                             if (Math.random() < 0.3) { // 30% chance
