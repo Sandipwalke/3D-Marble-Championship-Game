@@ -1092,7 +1092,9 @@
         function createTrophy() {
             const g = new THREE.Group();
             const gold = new THREE.MeshStandardMaterial({ color: 0xffd700, metalness: 1, roughness: 0.1 });
-            g.add(Object.assign(new THREE.Mesh(new THREE.CylinderGeometry(2.5, 3, 1.2, 8), gold), { position: { y: 0.6 } }));
+            const base = new THREE.Mesh(new THREE.CylinderGeometry(2.5, 3, 1.2, 8), gold);
+            base.position.y = 0.6;
+            g.add(base);
             const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.6, 1.2, 2.5, 8), gold);
             stem.position.y = 2;
             g.add(stem);
