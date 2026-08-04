@@ -657,7 +657,7 @@
         // Three.js
         let scene, camera, renderer, composer, clock;
         let gemsGroup, audienceGroup, trophyGroup;
-        let flagsGroup, bannersGroup;
+        let flagsGroup, bannersGroup, obstaclesGroup;
 
         // Camera System
         let currentCameraMode = 'orbit';
@@ -1374,6 +1374,9 @@
         }
         
         function createObstacles() {
+            obstaclesGroup = new THREE.Group();
+            scene.add(obstaclesGroup);
+            
             // Premium obstacle materials
             const obsMaterials = [
                 new THREE.MeshStandardMaterial({
@@ -1450,7 +1453,7 @@
                 );
                 mesh.castShadow = true;
                 mesh.receiveShadow = true;
-                scene.add(mesh);
+                obstaclesGroup.add(mesh);
             }
         }
 
@@ -2135,24 +2138,62 @@
             const JUMP_POWER = 14;
             const GRAVITY = 35;
             const BOUND = 60;
+            const OBSTACLE_RADIUS = 5; // Radius around obstacles to avoid
             
-            // Find nearest uncollected gem
-            let target = null;
-            let nearestDist = Infinity;
-            
+            // Find uncollected gems
+            let uncollectedGems = [];
             if (gemsGroup) {
                 gemsGroup.children.forEach(g => {
                     if (!g.userData.collected) {
-                        const dx = g.position.x - marble.mesh.position.x;
-                        const dz = g.position.z - marble.mesh.position.z;
-                        const dist = Math.sqrt(dx*dx + dz*dz);
-                        if (dist < nearestDist) {
-                            nearestDist = dist;
-                            target = g;
-                        }
+                        uncollectedGems.push(g);
                     }
                 });
             }
+            
+            // Find best target gem (with obstacle avoidance)
+            let target = null;
+            let bestScore = Infinity;
+            
+            uncollectedGems.forEach(g => {
+                const dx = g.position.x - marble.mesh.position.x;
+                const dz = g.position.z - marble.mesh.position.z;
+                const distToGem = Math.sqrt(dx*dx + dz*dz);
+                
+                // Check if path to this gem is blocked by an obstacle
+                let pathBlocked = false;
+                obstaclesGroup.children.forEach(obs => {
+                    // Check if obstacle is between marble and gem
+                    const obsDx = obs.position.x - marble.mesh.position.x;
+                    const obsDz = obs.position.z - marble.mesh.position.z;
+                    const obsDist = Math.sqrt(obsDx*obsDx + obsDz*obsDz);
+                    
+                    // Simple check: if obstacle is roughly in the direction of the gem
+                    if (obsDist < distToGem && obsDist < 40) {
+                        // Project obstacle onto the path to gem
+                        const dotProduct = (obsDx * dx + obsDz * dz) / (distToGem * obsDist);
+                        if (dotProduct > 0.7) { // Obstacle is ahead on the path
+                            const closestPoint = {
+                                x: marble.mesh.position.x + dx * (obsDist * dotProduct / distToGem),
+                                z: marble.mesh.position.z + dz * (obsDist * dotProduct / distToGem)
+                            };
+                            const distToObsFromPath = Math.sqrt(
+                                Math.pow(obs.position.x - closestPoint.x, 2) + 
+                                Math.pow(obs.position.z - closestPoint.z, 2)
+                            );
+                            if (distToObsFromPath < OBSTACLE_RADIUS) {
+                                pathBlocked = true;
+                            }
+                        }
+                    }
+                });
+                
+                // Score = distance + penalty if blocked
+                const score = distToGem + (pathBlocked ? 1000 : 0);
+                if (score < bestScore) {
+                    bestScore = score;
+                    target = g;
+                }
+            });
             
             let vx = marble._velocity.x;
             let vz = marble._velocity.z;
