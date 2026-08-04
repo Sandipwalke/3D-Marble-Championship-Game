@@ -2129,128 +2129,93 @@
         }
 
         function updateAI(marble, dt) {
-            // Initialize properties once
-            if (!marble._velocity) marble._velocity = { x: 0, z: 0 };
+            // Initialize velocity
+            if (!marble._vx) marble._vx = 0;
+            if (!marble._vz) marble._vz = 0;
             if (marble.isJumping === undefined) marble.isJumping = false;
             if (marble.jumpVelocity === undefined) marble.jumpVelocity = 0;
             
-            const SPEED = 50;
-            const JUMP_POWER = 14;
-            const GRAVITY = 35;
-            const BOUND = 60;
-            const OBSTACLE_RADIUS = 5; // Radius around obstacles to avoid
+            const SPEED = 45;
+            const JUMP_POWER = 12;
+            const GRAVITY = 30;
+            const BOUND = 55;
             
-            // Find uncollected gems
-            let uncollectedGems = [];
-            if (gemsGroup) {
+            let vx = marble._vx;
+            let vz = marble._vz;
+            
+            // Find nearest uncollected gem - simple distance check
+            let targetGem = null;
+            let minDist = Infinity;
+            
+            if (gemsGroup && gemsGroup.children.length > 0) {
                 gemsGroup.children.forEach(g => {
                     if (!g.userData.collected) {
-                        uncollectedGems.push(g);
+                        const dx = g.position.x - marble.mesh.position.x;
+                        const dz = g.position.z - marble.mesh.position.z;
+                        const dist = Math.sqrt(dx*dx + dz*dz);
+                        if (dist < minDist) {
+                            minDist = dist;
+                            targetGem = g;
+                        }
                     }
                 });
             }
             
-            // Find best target gem (with obstacle avoidance)
-            let target = null;
-            let bestScore = Infinity;
-            
-            uncollectedGems.forEach(g => {
-                const dx = g.position.x - marble.mesh.position.x;
-                const dz = g.position.z - marble.mesh.position.z;
-                const distToGem = Math.sqrt(dx*dx + dz*dz);
-                
-                // Check if path to this gem is blocked by an obstacle
-                let pathBlocked = false;
-                obstaclesGroup.children.forEach(obs => {
-                    // Check if obstacle is between marble and gem
-                    const obsDx = obs.position.x - marble.mesh.position.x;
-                    const obsDz = obs.position.z - marble.mesh.position.z;
-                    const obsDist = Math.sqrt(obsDx*obsDx + obsDz*obsDz);
-                    
-                    // Simple check: if obstacle is roughly in the direction of the gem
-                    if (obsDist < distToGem && obsDist < 40) {
-                        // Project obstacle onto the path to gem
-                        const dotProduct = (obsDx * dx + obsDz * dz) / (distToGem * obsDist);
-                        if (dotProduct > 0.7) { // Obstacle is ahead on the path
-                            const closestPoint = {
-                                x: marble.mesh.position.x + dx * (obsDist * dotProduct / distToGem),
-                                z: marble.mesh.position.z + dz * (obsDist * dotProduct / distToGem)
-                            };
-                            const distToObsFromPath = Math.sqrt(
-                                Math.pow(obs.position.x - closestPoint.x, 2) + 
-                                Math.pow(obs.position.z - closestPoint.z, 2)
-                            );
-                            if (distToObsFromPath < OBSTACLE_RADIUS) {
-                                pathBlocked = true;
-                            }
-                        }
-                    }
-                });
-                
-                // Score = distance + penalty if blocked
-                const score = distToGem + (pathBlocked ? 1000 : 0);
-                if (score < bestScore) {
-                    bestScore = score;
-                    target = g;
-                }
-            });
-            
-            let vx = marble._velocity.x;
-            let vz = marble._velocity.z;
-            
-            if (target) {
-                // Direction to target
-                const dx = target.position.x - marble.mesh.position.x;
-                const dz = target.position.z - marble.mesh.position.z;
+            if (targetGem) {
+                // Move directly toward target
+                const dx = targetGem.position.x - marble.mesh.position.x;
+                const dz = targetGem.position.z - marble.mesh.position.z;
                 const dist = Math.sqrt(dx*dx + dz*dz);
                 
-                if (dist > 1) {
-                    // Smooth steering toward target
-                    const targetVx = (dx / dist) * SPEED;
-                    const targetVz = (dz / dist) * SPEED;
+                if (dist > 0.5) {
+                    // Set velocity toward target
+                    vx = (dx / dist) * SPEED;
+                    vz = (dz / dist) * SPEED;
                     
-                    // Lerp toward target velocity
-                    vx += (targetVx - vx) * dt * 3;
-                    vz += (targetVz - vz) * dt * 3;
-                    
-                    // Jump if gem is above and we're close enough horizontally
-                    if (!marble.isJumping) {
-                        const heightAbove = target.position.y - marble.mesh.position.y;
-                        if (heightAbove > 1.5 && dist < 25) {
+                    // Jump if gem is above
+                    if (!marble.isJumping && dist < 30) {
+                        const heightDiff = targetGem.position.y - marble.mesh.position.y;
+                        if (heightDiff > 1) {
                             marble.isJumping = true;
                             marble.jumpVelocity = JUMP_POWER;
                         }
                     }
                 }
             } else {
-                // No gems left - move in circles
-                const angle = Date.now() * 0.001 + marble.team.id * 1.5;
-                vx += (Math.cos(angle) * SPEED * 0.5 - vx) * dt * 2;
-                vz += (Math.sin(angle) * SPEED * 0.5 - vz) * dt * 2;
+                // No gems - move in a circle pattern
+                const t = Date.now() * 0.001 + marble.team.id * 1.57;
+                vx = Math.cos(t) * SPEED * 0.4;
+                vz = Math.sin(t) * SPEED * 0.4;
             }
             
-            // Apply velocity
+            // Update position
             marble.mesh.position.x += vx * dt;
             marble.mesh.position.z += vz * dt;
-            marble._velocity.x = vx;
-            marble._velocity.z = vz;
             
-            // Bounce off walls
+            // Store velocity
+            marble._vx = vx;
+            marble._vz = vz;
+            
+            // Bounce off arena boundaries
             if (marble.mesh.position.x > BOUND) {
                 marble.mesh.position.x = BOUND;
-                vx = -Math.abs(vx) * 0.7;
+                marble._vx = -Math.abs(marble._vx) * 0.8;
+                vx = marble._vx;
             }
             if (marble.mesh.position.x < -BOUND) {
                 marble.mesh.position.x = -BOUND;
-                vx = Math.abs(vx) * 0.7;
+                marble._vx = Math.abs(marble._vx) * 0.8;
+                vx = marble._vx;
             }
             if (marble.mesh.position.z > BOUND) {
                 marble.mesh.position.z = BOUND;
-                vz = -Math.abs(vz) * 0.7;
+                marble._vz = -Math.abs(marble._vz) * 0.8;
+                vz = marble._vz;
             }
             if (marble.mesh.position.z < -BOUND) {
                 marble.mesh.position.z = -BOUND;
-                vz = Math.abs(vz) * 0.7;
+                marble._vz = Math.abs(marble._vz) * 0.8;
+                vz = marble._vz;
             }
             
             // Jump physics
@@ -2265,11 +2230,11 @@
                 }
             }
             
-            // Rotate marble based on velocity
+            // Rotate marble
             const speed = Math.sqrt(vx*vx + vz*vz);
-            if (speed > 2) {
+            if (speed > 1) {
                 const axis = new THREE.Vector3(vz, 0, -vx).normalize();
-                marble.mesh.rotateOnWorldAxis(axis, speed * dt * 0.25);
+                marble.mesh.rotateOnWorldAxis(axis, speed * dt * 0.3);
             }
         }
 
@@ -2414,7 +2379,9 @@
 
         function animate() {
             requestAnimationFrame(animate);
-            const dt = clock.getDelta();
+            let dt = clock.getDelta();
+            // Clamp dt to prevent physics issues on slow frames
+            dt = Math.min(dt, 0.05);
             const time = clock.getElapsedTime();
 
             if (gemsGroup) {
