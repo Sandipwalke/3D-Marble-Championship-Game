@@ -1479,13 +1479,13 @@
             // Create beautiful sky dome
             createSkyDome();
             
-            // Main arena floor - polished reflective surface
+            // Main arena floor - light marble surface
             const floorGeo = new THREE.PlaneGeometry(200, 200, 50, 50);
             const floorMat = new THREE.MeshStandardMaterial({
-                color: 0x1a1a2e,
-                metalness: 0.9,
-                roughness: 0.15,
-                envMapIntensity: 1.5
+                color: 0xe8e8f0,
+                metalness: 0.3,
+                roughness: 0.4,
+                envMapIntensity: 1.0
             });
             const floor = new THREE.Mesh(floorGeo, floorMat);
             floor.rotation.x = -Math.PI / 2;
@@ -1496,11 +1496,11 @@
             // Racing track - glowing ring
             const trackGeo = new THREE.RingGeometry(35, 50, 64);
             const trackMat = new THREE.MeshStandardMaterial({
-                color: 0x2a2a4a,
-                metalness: 0.95,
-                roughness: 0.1,
-                emissive: 0x4444ff,
-                emissiveIntensity: 0.15
+                color: 0x8888aa,
+                metalness: 0.8,
+                roughness: 0.2,
+                emissive: 0x6666cc,
+                emissiveIntensity: 0.3
             });
             const track = new THREE.Mesh(trackGeo, trackMat);
             track.rotation.x = -Math.PI / 2;
@@ -1510,9 +1510,9 @@
             // Inner track ring
             const innerTrackGeo = new THREE.RingGeometry(20, 30, 64);
             const innerTrackMat = new THREE.MeshStandardMaterial({
-                color: 0x252540,
-                metalness: 0.9,
-                roughness: 0.15
+                color: 0xaaaacc,
+                metalness: 0.7,
+                roughness: 0.25
             });
             const innerTrack = new THREE.Mesh(innerTrackGeo, innerTrackMat);
             innerTrack.rotation.x = -Math.PI / 2;
@@ -1522,9 +1522,9 @@
             // Center platform with gradient
             const centerGeo = new THREE.CylinderGeometry(15, 18, 1.5, 48);
             const centerMat = new THREE.MeshStandardMaterial({
-                color: 0x151528,
-                metalness: 0.8,
-                roughness: 0.25
+                color: 0xd0d0e0,
+                metalness: 0.5,
+                roughness: 0.3
             });
             const centerPlatform = new THREE.Mesh(centerGeo, centerMat);
             centerPlatform.position.y = 0.75;
