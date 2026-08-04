@@ -887,28 +887,71 @@
                     settings.pos.y,
                     settings.pos.z + (nextMode === 'orbit' ? 0 : variation * 0.5)
                 );
-                cameraLookTarget.copy(settings.target);
+                // Set initial look target to arena center, will be updated to marbles in updateCamera
+                cameraLookTarget.set(0, 0, 0);
             }
             autoCameraIndex = (autoCameraIndex + 1) % autoCameraSequence.length;
         }
+        
+        function getMarblesCenter() {
+            if (gameState.marbles.length === 0) return new THREE.Vector3(0, 0, 0);
+            
+            let totalX = 0, totalY = 0, totalZ = 0;
+            gameState.marbles.forEach(m => {
+                totalX += m.mesh.position.x;
+                totalY += m.mesh.position.y;
+                totalZ += m.mesh.position.z;
+            });
+            return new THREE.Vector3(
+                totalX / gameState.marbles.length,
+                totalY / gameState.marbles.length,
+                totalZ / gameState.marbles.length
+            );
+        }
+        
+        function getLeadingMarblePosition() {
+            if (gameState.marbles.length === 0) return new THREE.Vector3(0, 0, 0);
+            // Find the marble with highest score
+            let leading = gameState.marbles[0];
+            gameState.marbles.forEach(m => {
+                if (m.score > leading.score) leading = m;
+            });
+            return leading.mesh.position.clone();
+        }
 
         function updateCamera(dt) {
+            // Always track marbles when they exist
+            const marblesCenter = getMarblesCenter();
+            const leadingPos = getLeadingMarblePosition();
+            
             if (currentCameraMode === 'auto') {
                 // In auto mode, smoothly transition to the target position
                 camera.position.lerp(cameraTargetPos, dt * 1.5);
+                // Track the marbles center/leading marble
+                const lookTarget = marblesCenter.clone();
+                lookTarget.y = 0; // Keep looking at floor level
+                cameraLookTarget.lerp(lookTarget, dt * 3);
                 camera.lookAt(cameraLookTarget);
             } else if (currentCameraMode === 'orbit') {
-                // Orbit mode: dynamic rotating camera
+                // Orbit mode: dynamic rotating camera that tracks marbles
                 cameraAngle += dt * 0.15;
                 const radius = 90 + Math.sin(cameraAngle * 0.3) * 15;
                 const height = 50 + Math.sin(cameraAngle * 0.2) * 8;
                 camera.position.x = Math.cos(cameraAngle) * radius;
                 camera.position.z = Math.sin(cameraAngle) * radius;
                 camera.position.y = height;
-                cameraLookTarget.set(0, 0, 0);
+                // Track marbles center
+                const lookTarget = marblesCenter.clone();
+                lookTarget.y = 0;
+                cameraLookTarget.lerp(lookTarget, dt * 3);
+                camera.lookAt(cameraLookTarget);
             } else {
                 // Smooth transition to target position for other modes
                 camera.position.lerp(cameraTargetPos, dt * 2);
+                // Track marbles
+                const lookTarget = marblesCenter.clone();
+                lookTarget.y = 0;
+                cameraLookTarget.lerp(lookTarget, dt * 3);
                 camera.lookAt(cameraLookTarget);
             }
         }
