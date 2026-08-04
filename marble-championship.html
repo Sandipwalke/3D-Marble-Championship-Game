@@ -16,6 +16,36 @@
         .championship-ui { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 100; }
         .championship-ui > * { pointer-events: auto; }
 
+        /* Camera Controls */
+        #camera-controls {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            display: flex;
+            gap: 8px;
+            z-index: 103;
+            background: rgba(0, 0, 0, 0.8);
+            padding: 10px 15px;
+            border-radius: 30px;
+            backdrop-filter: blur(10px);
+        }
+        .camera-btn {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            border: 2px solid rgba(255, 215, 0, 0.3);
+            background: rgba(20, 20, 40, 0.9);
+            color: #ffd700;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .camera-btn:hover { background: rgba(255, 215, 0, 0.2); border-color: #ffd700; }
+        .camera-btn.active { background: rgba(255, 215, 0, 0.4); border-color: #ffd700; box-shadow: 0 0 15px rgba(255, 215, 0, 0.5); }
+
         /* Top Banner */
         #top-banner {
             position: fixed;
@@ -52,7 +82,10 @@
             border-radius: 20px;
             padding: 20px 35px;
             z-index: 102;
+            transition: all 0.5s ease;
         }
+        #commentary-box.pre-match { border-color: #00ffcc; background: rgba(0, 30, 30, 0.95); }
+        #commentary-box.post-match { border-color: #ff6600; background: rgba(30, 15, 0, 0.95); }
         #commentary-speaker {
             font-family: 'Orbitron', sans-serif;
             font-size: 11px;
@@ -160,6 +193,141 @@
             color: #00ffcc;
         }
 
+        /* Pre-Match Overlay */
+        #pre-match-overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0, 0, 0, 0.92);
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 200;
+        }
+        #pre-match-overlay.visible { display: flex; }
+        .pre-match-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 28px;
+            color: #00ffcc;
+            text-transform: uppercase;
+            letter-spacing: 6px;
+            margin-bottom: 30px;
+            text-shadow: 0 0 30px #00ffcc;
+        }
+        .pre-match-content {
+            display: flex;
+            gap: 60px;
+            align-items: flex-start;
+        }
+        .leaderboard-section, .schedule-section {
+            background: rgba(20, 20, 50, 0.95);
+            border-radius: 20px;
+            padding: 25px;
+            border: 2px solid rgba(255, 215, 0, 0.3);
+        }
+        .section-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 14px;
+            color: #ffd700;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        .leaderboard-table {
+            min-width: 280px;
+        }
+        .leaderboard-row {
+            display: flex;
+            align-items: center;
+            padding: 10px 15px;
+            margin: 5px 0;
+            background: rgba(30, 30, 60, 0.8);
+            border-radius: 10px;
+            transition: all 0.3s ease;
+        }
+        .leaderboard-row.top-2 {
+            background: linear-gradient(90deg, rgba(255, 215, 0, 0.2), rgba(255, 150, 0, 0.1));
+            border: 1px solid rgba(255, 215, 0, 0.3);
+        }
+        .leaderboard-pos {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 18px;
+            font-weight: 700;
+            width: 35px;
+            color: #ffd700;
+        }
+        .leaderboard-pos.gold { color: #ffd700; }
+        .leaderboard-pos.silver { color: #c0c0c0; }
+        .leaderboard-pos.bronze { color: #cd7f32; }
+        .leaderboard-marble {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            margin: 0 15px;
+            box-shadow: 0 0 15px currentColor;
+        }
+        .leaderboard-name {
+            font-family: 'Russo One', sans-serif;
+            font-size: 13px;
+            flex: 1;
+        }
+        .leaderboard-stats {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 12px;
+            color: #888;
+            text-align: right;
+            margin-right: 10px;
+        }
+        .leaderboard-pts {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 18px;
+            font-weight: 700;
+            color: #00ffcc;
+        }
+        .schedule-section {
+            max-height: 400px;
+            overflow-y: auto;
+        }
+        .schedule-group {
+            margin-bottom: 20px;
+        }
+        .schedule-group-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 11px;
+            color: #888;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 10px;
+            padding-bottom: 5px;
+            border-bottom: 1px solid rgba(255, 215, 0, 0.2);
+        }
+        .schedule-match {
+            display: flex;
+            align-items: center;
+            padding: 8px 12px;
+            margin: 4px 0;
+            background: rgba(25, 25, 50, 0.8);
+            border-radius: 8px;
+            font-size: 12px;
+        }
+        .schedule-match.completed { opacity: 0.6; }
+        .schedule-match.current { 
+            background: rgba(0, 255, 200, 0.15);
+            border: 1px solid rgba(0, 255, 200, 0.4);
+        }
+        .match-vs {
+            font-family: 'Orbitron', sans-serif;
+            color: #ffd700;
+            margin: 0 10px;
+        }
+        .match-result {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 10px;
+            color: #00ffcc;
+            margin-left: auto;
+        }
+
         /* Main Menu */
         #main-menu {
             position: fixed;
@@ -239,7 +407,7 @@
             z-index: 400;
         }
         #final-results.visible { display: flex; }
-        
+
         .winner-announcement {
             font-family: 'Orbitron', sans-serif;
             font-size: 18px;
@@ -313,17 +481,53 @@
             pointer-events: none;
             z-index: 500;
         }
+
+        /* Post-Match Summary */
+        #post-match-summary {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(20, 10, 0, 0.98);
+            border: 3px solid #ff6600;
+            border-radius: 25px;
+            padding: 35px 50px;
+            z-index: 250;
+            text-align: center;
+            display: none;
+            box-shadow: 0 0 60px rgba(255, 102, 0, 0.4);
+        }
+        #post-match-summary.visible { display: block; }
+        .post-match-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 22px;
+            color: #ff6600;
+            text-transform: uppercase;
+            letter-spacing: 4px;
+            margin-bottom: 25px;
+        }
+        .post-match-result {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 36px;
+            font-weight: 900;
+            margin-bottom: 20px;
+        }
+        .post-match-score {
+            font-size: 18px;
+            color: #aaa;
+            margin-bottom: 25px;
+        }
     </style>
 </head>
 <body>
     <div id="game-container"></div>
     <canvas id="confetti-canvas"></canvas>
-    
+
     <div id="loading">
         <div class="loading-ring"></div>
         <div class="loading-text">PREPARING CHAMPIONSHIP</div>
     </div>
-    
+
     <div id="main-menu">
         <div class="menu-logo-container">
             <div class="menu-trophy">🏆</div>
@@ -356,6 +560,14 @@
             <h1 id="tournament-title">🏆 World Championship 2024</h1>
         </div>
 
+        <div id="camera-controls">
+            <button class="camera-btn active" data-cam="orbit" title="Orbit View">🔄</button>
+            <button class="camera-btn" data-cam="birdseye" title="Bird's Eye">🦅</button>
+            <button class="camera-btn" data-cam="sideline" title="Sideline">📐</button>
+            <button class="camera-btn" data-cam="closeup" title="Close-up">🎯</button>
+            <button class="camera-btn" data-cam="corner" title="Corner">📷</button>
+        </div>
+
         <div id="match-info">
             <div id="match-round">Group Stage</div>
             <div id="match-number">Match 1 of 6</div>
@@ -372,6 +584,28 @@
             <div id="commentary-speaker">🏟️ Stadium Announcer</div>
             <div id="commentary-text">Welcome to the Marble World Championship!</div>
         </div>
+    </div>
+
+    <!-- Pre-Match Overlay -->
+    <div id="pre-match-overlay">
+        <div class="pre-match-title" id="pre-match-title">🏆 GROUP STAGE</div>
+        <div class="pre-match-content">
+            <div class="leaderboard-section">
+                <div class="section-title">📊 Championship Standings</div>
+                <div class="leaderboard-table" id="leaderboard-table"></div>
+            </div>
+            <div class="schedule-section">
+                <div class="section-title">📅 Match Schedule</div>
+                <div id="schedule-content"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Post-Match Summary -->
+    <div id="post-match-summary">
+        <div class="post-match-title" id="post-match-title">Match Complete!</div>
+        <div class="post-match-result" id="post-match-result"></div>
+        <div class="post-match-score" id="post-match-score"></div>
     </div>
 
     <div id="final-results">
@@ -422,11 +656,46 @@
         // Three.js
         let scene, camera, renderer, composer, clock;
         let gemsGroup, audienceGroup, trophyGroup;
+        let flagsGroup, bannersGroup;
+
+        // Camera System
+        let currentCameraMode = 'orbit';
+        const cameraSettings = {
+            orbit: { pos: new THREE.Vector3(0, 60, 90), target: new THREE.Vector3(0, 0, 0) },
+            birdseye: { pos: new THREE.Vector3(0, 150, 0), target: new THREE.Vector3(0, 0, 0) },
+            sideline: { pos: new THREE.Vector3(80, 25, 0), target: new THREE.Vector3(0, 0, 0) },
+            closeup: { pos: new THREE.Vector3(30, 15, 40), target: new THREE.Vector3(0, 0, 0) },
+            corner: { pos: new THREE.Vector3(60, 35, 60), target: new THREE.Vector3(0, 0, 0) }
+        };
+        let cameraTransitioning = false;
+        let cameraAngle = 0;
+        let cameraTargetPos = new THREE.Vector3(0, 60, 90);
+        let cameraLookTarget = new THREE.Vector3(0, 0, 0);
 
         // Commentary
         const commentator = window.speechSynthesis;
         let commentaryQueue = [];
         const COMMENTARY_PHRASES = {
+            // Pre-match commentary
+            preMatch: [
+                "Ladies and gentlemen, please welcome the competitors!",
+                "The arena is set, the tension is building!",
+                "Our marble athletes are ready to give their all!",
+                "The crowd is going wild! What a spectacle awaits us!",
+                "Can I get a drumroll please! Here come the marbles!"
+            ],
+            preMatchAnalysis: [
+                "{team1} has been training hard for this moment!",
+                "{team2} comes in as strong contenders today!",
+                "This match could go either way! Both teams are ready!",
+                "Our analysts predict an exciting clash ahead!",
+                "The stakes couldn't be higher! Glory awaits the victor!"
+            ],
+            preMatchPrediction: [
+                "Prediction: {prediction}!",
+                "Our favorite? {prediction}!",
+                "If we had to guess... {prediction}!"
+            ],
             start: [
                 "And we're underway! The marbles are off!",
                 "The race begins! Watch those marbles go!",
@@ -475,6 +744,25 @@
                 "{team} ARE THE WORLD CHAMPIONS! INCREDIBLE!",
                 "CHAMPIONS! {team} has done it!",
                 "{team} wins the World Championship! History made!"
+            ],
+            // Post-match commentary
+            postMatchAnalysis: [
+                "What a thrilling contest that was!",
+                "Both teams gave everything they had today!",
+                "The crowd was on the edge of their seats!",
+                "This is what championship marble racing is all about!",
+                "An absolute spectacle of marble mastery!"
+            ],
+            postMatchStats: [
+                "Final tally: {winner} - {wScore}, {loser} - {lScore}!",
+                "{winner} dominated with {wScore} gems collected!",
+                "The difference maker? Precision and timing!"
+            ],
+            postMatchReflection: [
+                "{winner} showed why they're championship material!",
+                "Credit to {loser} for a valiant effort!",
+                "This performance will be remembered for years!",
+                "Championship glory achieved! What a journey!"
             ]
         };
 
@@ -509,6 +797,8 @@
 
             createChampionshipArena();
             createAudience();
+            createFlagsAndBanners();
+            setupCameraControls();
 
             window.addEventListener('resize', onResize);
             document.getElementById('start-btn').addEventListener('click', startChampionship);
@@ -516,6 +806,171 @@
 
             setTimeout(() => document.getElementById('loading').classList.add('hidden'), 1500);
             animate();
+        }
+
+        // Camera System Functions
+        function setupCameraControls() {
+            document.querySelectorAll('.camera-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const cam = btn.dataset.cam;
+                    switchCamera(cam);
+                });
+            });
+        }
+
+        function switchCamera(mode) {
+            currentCameraMode = mode;
+            
+            document.querySelectorAll('.camera-btn').forEach(btn => {
+                btn.classList.toggle('active', btn.dataset.cam === mode);
+            });
+            
+            const settings = cameraSettings[mode];
+            cameraTargetPos.copy(settings.pos);
+            cameraLookTarget.copy(settings.target);
+        }
+
+        function updateCamera(dt) {
+            if (currentCameraMode === 'orbit' && !cameraTransitioning) {
+                cameraAngle += dt * 0.15;
+                const radius = 90 + Math.sin(cameraAngle * 0.3) * 15;
+                const height = 50 + Math.sin(cameraAngle * 0.2) * 8;
+                camera.position.x = Math.cos(cameraAngle) * radius;
+                camera.position.z = Math.sin(cameraAngle) * radius;
+                camera.position.y = height;
+                cameraLookTarget.set(0, 0, 0);
+            } else {
+                // Smooth transition to target position
+                camera.position.lerp(cameraTargetPos, dt * 2);
+            }
+            camera.lookAt(cameraLookTarget);
+        }
+
+        // Leaderboard and Schedule Functions
+        function updateLeaderboard() {
+            const table = document.getElementById('leaderboard-table');
+            const sorted = [...TEAMS].sort((a, b) => {
+                const aPts = gameState.groupResults[a.id].points;
+                const bPts = gameState.groupResults[b.id].points;
+                if (aPts !== bPts) return bPts - aPts;
+                return (b.gemsCollected || 0) - (a.gemsCollected || 0);
+            });
+
+            table.innerHTML = sorted.map((team, i) => {
+                const posClass = i === 0 ? 'gold' : i === 1 ? 'silver' : i === 2 ? 'bronze' : '';
+                const rowClass = i < 2 ? 'top-2' : '';
+                const hex = '#' + team.color.toString(16).padStart(6, '0');
+                const pts = gameState.groupResults[team.id].points;
+                const stats = gameState.groupResults[team.id];
+                return `
+                    <div class="leaderboard-row ${rowClass}">
+                        <div class="leaderboard-pos ${posClass}">${i + 1}</div>
+                        <div class="leaderboard-marble" style="background: radial-gradient(circle at 30% 30%, ${hex}, ${getHex(team.emissive)}); color: ${hex}"></div>
+                        <div class="leaderboard-name">${team.name}</div>
+                        <div class="leaderboard-stats">${stats.wins}W-${stats.losses}L</div>
+                        <div class="leaderboard-pts">${pts} pts</div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function updateSchedule() {
+            const content = document.getElementById('schedule-content');
+            const currentMatchIdx = gameState.currentMatch;
+            
+            let html = '<div class="schedule-group">';
+            html += '<div class="schedule-group-title">Group Stage</div>';
+            
+            gameState.matchSchedule.forEach((match, i) => {
+                const t1 = TEAMS[match[0]], t2 = TEAMS[match[1]];
+                const isCompleted = i < currentMatchIdx;
+                const isCurrent = i === currentMatchIdx;
+                const historyEntry = gameState.matchHistory[i];
+                
+                let resultText = '';
+                if (historyEntry) {
+                    resultText = `${historyEntry.scores[0]} - ${historyEntry.scores[1]}`;
+                }
+                
+                html += `
+                    <div class="schedule-match ${isCompleted ? 'completed' : ''} ${isCurrent ? 'current' : ''}">
+                        <span style="color: #${t1.color.toString(16).padStart(6, '0')}">${t1.name.split(' ')[1]}</span>
+                        <span class="match-vs">VS</span>
+                        <span style="color: #${t2.color.toString(16).padStart(6, '0')}">${t2.name.split(' ')[1]}</span>
+                        ${resultText ? `<span class="match-result">${resultText}</span>` : ''}
+                    </div>
+                `;
+            });
+            html += '</div>';
+
+            // Semi-Finals (if group stage complete)
+            if (gameState.phase === 'semi' || gameState.phase === 'final' || gameState.phase === 'champion') {
+                html += '<div class="schedule-group">';
+                html += '<div class="schedule-group-title">Semi-Finals</div>';
+                html += `<div class="schedule-match ${gameState.phase === 'semi' ? 'current' : 'completed'}">
+                    <span>Semi 1</span>
+                    <span class="match-vs">VS</span>
+                    <span>Semi 2</span>
+                </div>`;
+                html += '</div>';
+            }
+
+            // Final
+            if (gameState.phase === 'final' || gameState.phase === 'champion') {
+                html += '<div class="schedule-group">';
+                html += '<div class="schedule-group-title">🏆 Grand Final</div>';
+                html += `<div class="schedule-match ${gameState.phase === 'final' ? 'current' : 'completed'}">
+                    <span>TBD</span>
+                    <span class="match-vs">VS</span>
+                    <span>TBD</span>
+                </div>`;
+                html += '</div>';
+            }
+
+            content.innerHTML = html;
+        }
+
+        function showPreMatchOverlay(phase, matchInfo) {
+            const overlay = document.getElementById('pre-match-overlay');
+            const title = document.getElementById('pre-match-title');
+            
+            switch(phase) {
+                case 'group':
+                    title.textContent = '🏆 GROUP STAGE';
+                    break;
+                case 'semi':
+                    title.textContent = '⚡ SEMI-FINALS';
+                    break;
+                case 'final':
+                    title.textContent = '🏆 THE GRAND FINAL';
+                    break;
+            }
+            
+            updateLeaderboard();
+            updateSchedule();
+            overlay.classList.add('visible');
+        }
+
+        function hidePreMatchOverlay() {
+            document.getElementById('pre-match-overlay').classList.remove('visible');
+        }
+
+        function showPostMatchSummary(winner, loser, wScore, lScore) {
+            const summary = document.getElementById('post-match-summary');
+            const result = document.getElementById('post-match-result');
+            const score = document.getElementById('post-match-score');
+            
+            result.innerHTML = `<span style="color: #${winner.color.toString(16).padStart(6, '0')}">${winner.name}</span> Wins!`;
+            score.textContent = `Final Score: ${wScore} - ${lScore}`;
+            
+            summary.classList.add('visible');
+            setTimeout(() => summary.classList.remove('visible'), 4000);
+        }
+
+        function setCommentaryStyle(style) {
+            const box = document.getElementById('commentary-box');
+            box.classList.remove('pre-match', 'post-match');
+            if (style) box.classList.add(style);
         }
 
         function createChampionshipArena() {
@@ -662,6 +1117,7 @@
                     person.userData.phase = Math.random() * Math.PI * 2;
                     person.userData.speed = 1.5 + Math.random() * 2;
                     person.userData.baseY = height;
+                    person.userData.baseRotY = person.rotation.y;
                     audienceGroup.add(person);
                 }
             }
@@ -670,28 +1126,149 @@
         function createAudienceMember() {
             const g = new THREE.Group();
             const bodyColor = new THREE.Color().setHSL(Math.random(), 0.6, 0.35);
-            const body = new THREE.Mesh(
-                new THREE.CapsuleGeometry(0.35, 0.7, 4, 8),
-                new THREE.MeshStandardMaterial({ color: bodyColor, roughness: 0.8 })
-            );
+            const bodyMat = new THREE.MeshStandardMaterial({ color: bodyColor, roughness: 0.8 });
+            const body = new THREE.Mesh(new THREE.CapsuleGeometry(0.35, 0.7, 4, 8), bodyMat);
             body.position.y = 0.65;
+            body.castShadow = true;
             g.add(body);
-            const head = new THREE.Mesh(
-                new THREE.SphereGeometry(0.28, 8, 8),
-                new THREE.MeshStandardMaterial({ color: new THREE.Color().setHSL(Math.random() * 0.1, 0.3, 0.55), roughness: 0.6 })
-            );
+            
+            // Head with face
+            const headColor = new THREE.Color().setHSL(Math.random() * 0.1, 0.3, 0.55);
+            const head = new THREE.Mesh(new THREE.SphereGeometry(0.28, 8, 8),
+                new THREE.MeshStandardMaterial({ color: headColor, roughness: 0.6 }));
             head.position.y = 1.3;
+            head.castShadow = true;
             g.add(head);
+            
+            // Eyes
+            const eyeGeo = new THREE.SphereGeometry(0.05, 6, 6);
+            const eyeMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
+            const pupilGeo = new THREE.SphereGeometry(0.025, 6, 6);
+            const pupilMat = new THREE.MeshBasicMaterial({ color: 0x111111 });
+            
+            for (let side of [-1, 1]) {
+                const eye = new THREE.Mesh(eyeGeo, eyeMat);
+                eye.position.set(side * 0.1, 1.35, 0.22);
+                g.add(eye);
+                const pupil = new THREE.Mesh(pupilGeo, pupilMat);
+                pupil.position.set(side * 0.1, 1.35, 0.26);
+                g.add(pupil);
+            }
+            
+            // Team hat/merchandise
             if (Math.random() > 0.4) {
                 const team = TEAMS[Math.floor(Math.random() * TEAMS.length)];
-                const hat = new THREE.Mesh(
-                    new THREE.ConeGeometry(0.22, 0.35, 8),
-                    new THREE.MeshStandardMaterial({ color: team.color, emissive: team.emissive, emissiveIntensity: 0.4 })
-                );
+                const hatColor = Math.random() > 0.5 ? team.color : 0x222222;
+                const hat = new THREE.Mesh(new THREE.ConeGeometry(0.22, 0.35, 8),
+                    new THREE.MeshStandardMaterial({ color: hatColor, emissive: team.emissive, emissiveIntensity: Math.random() * 0.3 }));
                 hat.position.y = 1.6;
                 hat.rotation.x = Math.PI;
                 g.add(hat);
             }
+            
+            // Raised arms (cheering)
+            if (Math.random() > 0.5) {
+                const armAngle = (Math.random() - 0.5) * 0.8;
+                const leftArm = new THREE.Mesh(new THREE.CapsuleGeometry(0.08, 0.4, 4, 6),
+                    bodyMat);
+                leftArm.position.set(-0.4, 0.9, 0);
+                leftArm.rotation.z = -Math.PI / 4 + armAngle;
+                g.add(leftArm);
+                
+                const rightArm = new THREE.Mesh(new THREE.CapsuleGeometry(0.08, 0.4, 4, 6),
+                    bodyMat);
+                rightArm.position.set(0.4, 0.9, 0);
+                rightArm.rotation.z = Math.PI / 4 - armAngle;
+                g.add(rightArm);
+            }
+            
+            // Phone/flag for some
+            if (Math.random() > 0.7) {
+                const team = TEAMS[Math.floor(Math.random() * TEAMS.length)];
+                const flagPole = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 0.6, 6),
+                    new THREE.MeshStandardMaterial({ color: 0x888888 }));
+                flagPole.position.set((Math.random() > 0.5 ? 1 : -1) * 0.5, 1.2, 0.1);
+                flagPole.rotation.z = (Math.random() > 0.5 ? 1 : -1) * 0.3;
+                g.add(flagPole);
+                
+                const flag = new THREE.Mesh(new THREE.PlaneGeometry(0.3, 0.2),
+                    new THREE.MeshStandardMaterial({ color: team.color, emissive: team.emissive, emissiveIntensity: 0.3, side: THREE.DoubleSide }));
+                flag.position.set(flagPole.position.x + 0.15, 1.5, 0.1);
+                flag.userData.basePos = flag.position.clone();
+                flag.userData.wavePhase = Math.random() * Math.PI * 2;
+                g.add(flag);
+            }
+            
+            return g;
+        }
+
+        function createFlagsAndBanners() {
+            flagsGroup = new THREE.Group();
+            bannersGroup = new THREE.Group();
+            scene.add(flagsGroup);
+            scene.add(bannersGroup);
+            
+            // Large stadium banners
+            for (let i = 0; i < 8; i++) {
+                const angle = (i / 8) * Math.PI * 2;
+                const radius = 95;
+                const banner = createStadiumBanner();
+                banner.position.set(Math.cos(angle) * radius, 25, Math.sin(angle) * radius);
+                banner.rotation.y = -angle + Math.PI / 2;
+                bannersGroup.add(banner);
+            }
+            
+            // Corner flags
+            const corners = [[1, 1], [-1, 1], [-1, -1], [1, -1]];
+            corners.forEach(([x, z]) => {
+                const flag = createCornerFlag();
+                flag.position.set(x * 100, 0, z * 100);
+                flagsGroup.add(flag);
+            });
+        }
+
+        function createStadiumBanner() {
+            const g = new THREE.Group();
+            const poleMat = new THREE.MeshStandardMaterial({ color: 0x666666, metalness: 0.8 });
+            const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.15, 20, 8), poleMat);
+            pole.position.y = 10;
+            g.add(pole);
+            
+            const team = TEAMS[Math.floor(Math.random() * TEAMS.length)];
+            const bannerGeo = new THREE.PlaneGeometry(8, 4);
+            const bannerMat = new THREE.MeshStandardMaterial({
+                color: team.color,
+                emissive: team.emissive,
+                emissiveIntensity: 0.2,
+                side: THREE.DoubleSide
+            });
+            const banner = new THREE.Mesh(bannerGeo, bannerMat);
+            banner.position.y = 18;
+            banner.userData.baseRotY = 0;
+            g.add(banner);
+            
+            return g;
+        }
+
+        function createCornerFlag() {
+            const g = new THREE.Group();
+            const poleMat = new THREE.MeshStandardMaterial({ color: 0x888888, metalness: 0.9 });
+            const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.1, 15, 8), poleMat);
+            pole.position.y = 7.5;
+            g.add(pole);
+            
+            const flagGeo = new THREE.PlaneGeometry(2.5, 1.5);
+            const flagMat = new THREE.MeshStandardMaterial({
+                color: 0xffd700,
+                emissive: 0xffaa00,
+                emissiveIntensity: 0.3,
+                side: THREE.DoubleSide
+            });
+            const flag = new THREE.Mesh(flagGeo, flagMat);
+            flag.position.set(1.25, 14, 0);
+            flag.userData.wavePhase = Math.random() * Math.PI * 2;
+            g.add(flag);
+            
             return g;
         }
 
@@ -734,7 +1311,7 @@
             gameState.phase = 'group';
             gameState.currentMatch = 0;
             gameState.matchHistory = [];
-            
+
             // Reset
             TEAMS.forEach(t => {
                 gameState.groupResults[t.id] = { wins: 0, losses: 0, points: 0, gemsCollected: 0, matches: 0 };
@@ -761,10 +1338,10 @@
                     const aPts = gameState.groupResults[a.id].points;
                     const bPts = gameState.groupResults[b.id].points;
                     if (aPts !== bPts) return bPts - aPts;
-                    return b.groupResults - a.groupResults;
+                    return b.gemsCollected - a.gemsCollected;
                 });
                 const top2 = [sorted[0], sorted[1]];
-                
+
                 speak(`Group stage complete! ${top2[0].name} and ${top2[1].name} advance to the Semi-Finals!`);
                 gameState.semiFinalists = top2;
                 setTimeout(() => startSemiFinals(), 5000);
@@ -777,8 +1354,24 @@
             document.getElementById('match-round').textContent = '📊 Group Stage';
             document.getElementById('match-number').textContent = `Match ${gameState.currentMatch + 1} of ${gameState.matchSchedule.length}`;
 
-            speak(`Next up: ${t1.name} versus ${t2.name}!`);
-            setTimeout(() => setupMatch([t1, t2]), 3000);
+            // Show pre-match overlay with leaderboard and schedule
+            showPreMatchOverlay('group', { team1: t1, team2: t2 });
+            
+            // Pre-match commentary
+            setCommentaryStyle('pre-match');
+            speak(randomPhrase(COMMENTARY_PHRASES.preMatch));
+            setTimeout(() => {
+                speak(randomPhrase(COMMENTARY_PHRASES.preMatchAnalysis)
+                    .replace('{team1}', t1.name).replace('{team2}', t2.name));
+            }, 3000);
+            
+            setTimeout(() => {
+                hidePreMatchOverlay();
+                speak(`Next up: ${t1.name} versus ${t2.name}!`);
+                setCommentaryStyle('');
+            }, 6000);
+            
+            setTimeout(() => setupMatch([t1, t2]), 9000);
         }
 
         function setupMatch(teams) {
@@ -790,43 +1383,43 @@
 
             teams.forEach((t, i) => {
                 const marble = createMarble(t);
-                const angle = (i / teams.length) * Math.PI * 2;
-                marble.mesh.position.set(Math.cos(angle) * 12, 1.8, Math.sin(angle) * 12);
-                marble.score = 0;
-                gameState.marbles.push(marble);
+                marble.mesh.position.set(i === 0 ? -5 : 5, 1.8, i === 0 ? -5 : 5);
                 scene.add(marble.mesh);
+                gameState.marbles.push(marble);
             });
 
             // Create gems
-            for (let i = 0; i < 35; i++) {
+            for (let i = 0; i < 30; i++) {
                 const gem = new THREE.Mesh(
                     new THREE.OctahedronGeometry(0.7, 0),
-                    new THREE.MeshPhysicalMaterial({
-                        color: new THREE.Color().setHSL(Math.random(), 0.8, 0.6),
-                        emissive: new THREE.Color().setHSL(Math.random(), 0.8, 0.3),
-                        emissiveIntensity: 0.6, metalness: 0.5, roughness: 0.2
+                    new THREE.MeshStandardMaterial({
+                        color: 0xffd700, emissive: 0xffaa00, emissiveIntensity: 0.5,
+                        metalness: 0.8, roughness: 0.2
                     })
                 );
                 const angle = Math.random() * Math.PI * 2;
-                const dist = 10 + Math.random() * 45;
+                const dist = 15 + Math.random() * 35;
                 gem.position.set(Math.cos(angle) * dist, 1.8, Math.sin(angle) * dist);
                 gem.userData.collected = false;
                 gemsGroup.add(gem);
             }
 
-            updateScoreboard();
             gameState.matchTime = 60;
             gameState.lastLeadTeam = null;
-            speak("And they're off!");
-            startMatchTimer();
+            document.getElementById('timer-value').textContent = gameState.matchTime;
+            updateScoreboard();
+
+            speak(randomPhrase(COMMENTARY_PHRASES.start));
+            runMatch();
         }
 
         let matchInterval;
-        function startMatchTimer() {
-            if (matchInterval) clearInterval(matchInterval);
+        function runMatch() {
             matchInterval = setInterval(() => {
-                if (gameState.phase === 'menu') { clearInterval(matchInterval); return; }
-                
+                if (gameState.matchTime <= 0) {
+                    clearInterval(matchInterval); return;
+                }
+
                 gameState.matchTime--;
                 document.getElementById('timer-value').textContent = gameState.matchTime;
 
@@ -880,28 +1473,59 @@
                 winner: winner.team.name
             });
 
-            speak(randomPhrase(COMMENTARY_PHRASES.winner).replace('{team}', winner.team.name));
+            // Post-match commentary
+            setCommentaryStyle('post-match');
+            speak(randomPhrase(COMMENTARY_PHRASES.postMatchAnalysis));
+            setTimeout(() => {
+                speak(randomPhrase(COMMENTARY_PHRASES.postMatchStats)
+                    .replace('{winner}', winner.team.name).replace('{wScore}', winner.score.toString())
+                    .replace('{loser}', loser.team.name).replace('{lScore}', loser.score.toString()));
+            }, 2000);
+            
+            setTimeout(() => {
+                speak(randomPhrase(COMMENTARY_PHRASES.winner).replace('{team}', winner.team.name));
+            }, 4000);
+            
+            // Show post-match summary
+            setTimeout(() => {
+                showPostMatchSummary(winner.team, loser.team, winner.score, loser.score);
+            }, 2000);
+
             updateScoreboard();
 
             gameState.currentMatch++;
-            setTimeout(() => playNextMatch(), 4000);
+            setCommentaryStyle('');
+            setTimeout(() => playNextMatch(), 6000);
         }
 
         function startSemiFinals() {
             gameState.phase = 'semi';
             const [t1, t2] = gameState.semiFinalists;
-            
+
             document.getElementById('match-round').textContent = '⚡ Semi-Final';
             document.getElementById('match-number').textContent = 'Semi-Final 1';
 
-            speak(`SEMI-FINAL TIME! ${t1.name} takes on ${t2.name}! Winner goes to the Grand Final!`);
-            setTimeout(() => setupMatch([t1, t2]), 4000);
+            // Show pre-match overlay
+            showPreMatchOverlay('semi', { team1: t1, team2: t2 });
+            setCommentaryStyle('pre-match');
+            speak("SEMI-FINALS time! The best teams battle for a place in the Grand Final!");
+            setTimeout(() => {
+                speak(`${t1.name} takes on ${t2.name}! Winner goes to the Grand Final!`);
+            }, 3000);
+            
+            setTimeout(() => {
+                hidePreMatchOverlay();
+                setCommentaryStyle('');
+            }, 6000);
+            
+            setTimeout(() => setupMatch([t1, t2]), 9000);
         }
 
         function endSemiFinal() {
             const sorted = [...gameState.marbles].sort((a, b) => b.score - a.score);
             const winner = sorted[0];
-            
+
+            setCommentaryStyle('post-match');
             speak(`${winner.team.name} advances to the GRAND FINAL! What a performance!`);
             gameState.finalist1 = winner.team;
             updateScoreboard();
@@ -912,13 +1536,27 @@
         function startFinal() {
             gameState.phase = 'final';
             const opponent = TEAMS.find(t => t.id !== gameState.finalist1.id);
-            
+
             document.getElementById('match-round').textContent = '🏆 THE GRAND FINAL';
             document.getElementById('match-number').textContent = 'Final Match';
 
-            speak(`LADIES AND GENTLEMEN! THE GRAND FINAL! ${gameState.finalist1.name} versus ${opponent.name}!`);
-            speak(`Only ONE can be World Champion! Let the battle begin!`);
-            setTimeout(() => setupMatch([gameState.finalist1, opponent]), 5000);
+            // Show pre-match overlay
+            showPreMatchOverlay('final', { team1: gameState.finalist1, team2: opponent });
+            setCommentaryStyle('pre-match');
+            speak("LADIES AND GENTLEMEN! THE GRAND FINAL!");
+            setTimeout(() => {
+                speak(`${gameState.finalist1.name} versus ${opponent.name}!`);
+            }, 2500);
+            setTimeout(() => {
+                speak("Only ONE can be World Champion! Let the battle begin!");
+            }, 5000);
+            
+            setTimeout(() => {
+                hidePreMatchOverlay();
+                setCommentaryStyle('');
+            }, 8000);
+            
+            setTimeout(() => setupMatch([gameState.finalist1, opponent]), 11000);
         }
 
         function endFinal() {
@@ -928,8 +1566,14 @@
             champion.team.wins++;
             champion.team.points += 3;
 
+            setCommentaryStyle('post-match');
             speak(`THE WORLD CHAMPION IS ${champion.team.name.toUpperCase()}!`);
-            speak(`Congratulations to ${champion.team.name} on their incredible victory!`);
+            setTimeout(() => {
+                speak(`Congratulations to ${champion.team.name} on their incredible victory!`);
+            }, 3000);
+            setTimeout(() => {
+                speak(randomPhrase(COMMENTARY_PHRASES.champion).replace('{team}', champion.team.name));
+            }, 6000);
 
             setTimeout(() => showChampionResults(champion.team), 4000);
         }
@@ -937,7 +1581,7 @@
         function showChampionResults(champion) {
             document.getElementById('game-ui').style.display = 'none';
             const div = document.getElementById('final-results');
-            document.getElementById('champion-marble').style.cssText = 
+            document.getElementById('champion-marble').style.cssText =
                 `background: radial-gradient(circle at 30% 30%, ${getHex(champion.color)}, ${getHex(champion.emissive)}); color: ${getHex(champion.color)}`;
             document.getElementById('champion-name').textContent = champion.name;
             document.getElementById('champion-stats').textContent = `${champion.wins} Victories - ${champion.losses} Defeats`;
@@ -950,12 +1594,15 @@
             document.getElementById('game-ui').style.display = 'none';
             document.getElementById('main-menu').classList.remove('hidden');
             document.getElementById('scoreboard').innerHTML = '';
+            document.getElementById('pre-match-overlay').classList.remove('visible');
+            document.getElementById('post-match-summary').classList.remove('visible');
             TEAMS.forEach(t => {
                 t.wins = 0; t.losses = 0; t.points = 0; t.gemsCollected = 0; t.matches = 0;
             });
             gameState.phase = 'menu';
             if (matchInterval) clearInterval(matchInterval);
             commentator.cancel();
+            switchCamera('orbit');
         }
 
         function getHex(c) { return '#' + c.toString(16).padStart(6, '0'); }
@@ -1070,23 +1717,36 @@
             });
         }
 
-        let cameraAngle = 0;
-        function updateCamera(dt) {
-            cameraAngle += dt * 0.15;
-            const radius = 90 + Math.sin(cameraAngle * 0.3) * 15;
-            const height = 50 + Math.sin(cameraAngle * 0.2) * 8;
-            camera.position.x = Math.cos(cameraAngle) * radius;
-            camera.position.z = Math.sin(cameraAngle) * radius;
-            camera.position.y = height;
-            camera.lookAt(0, 0, 0);
-        }
-
         function updateAudience(time) {
             audienceGroup.children.forEach(p => {
                 p.position.y = p.userData.baseY + Math.sin(time * p.userData.speed + p.userData.phase) * 0.35;
+                p.rotation.y = p.userData.baseRotY + Math.sin(time * p.userData.speed * 0.5 + p.userData.phase) * 0.15;
                 if (Math.random() > 0.995) p.rotation.z = (Math.random() - 0.5) * 0.6;
             });
-            if (trophyGroup) trophyGroup.rotation.y += dt * 0.5;
+            
+            // Animate flags
+            if (flagsGroup) {
+                flagsGroup.children.forEach(flag => {
+                    flag.children.forEach(child => {
+                        if (child.userData.wavePhase !== undefined) {
+                            child.rotation.z = Math.sin(time * 3 + child.userData.wavePhase) * 0.15;
+                        }
+                    });
+                });
+            }
+            
+            // Animate banners
+            if (bannersGroup) {
+                bannersGroup.children.forEach(banner => {
+                    banner.children.forEach(child => {
+                        if (child.userData.baseRotY !== undefined) {
+                            child.rotation.y = child.userData.baseRotY + Math.sin(time * 0.5) * 0.05;
+                        }
+                    });
+                });
+            }
+            
+            if (trophyGroup) trophyGroup.rotation.y += 0.005;
         }
 
         function startConfetti() {

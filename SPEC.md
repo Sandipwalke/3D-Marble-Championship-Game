@@ -4,20 +4,26 @@
 
 **Project Name:** Marble Championship 3D  
 **Type:** 3D Browser Game  
-**Core Functionality:** A high-quality 3D marble racing game where players control a marble through 10 unique stadiums, collecting gems, avoiding obstacles, and racing against time.  
-**Target Users:** Casual gamers seeking an engaging, visually rich gaming experience
+**Core Functionality:** A high-quality 3D marble championship simulation featuring pre/post-match commentary, championship standings, multiple camera angles, and enhanced 3D audience.  
+**Target Users:** Casual gamers and viewers seeking an engaging championship simulation experience
 
 ---
 
 ## 2. Visual & Rendering Specification
 
 ### Scene Setup
-- **Camera:** Third-person follow camera with smooth interpolation, slight orbit on mouse movement
+- **Camera:** Multiple switchable camera angles with smooth transitions:
+  - **Orbit View:** Dynamic rotating camera circling the arena
+  - **Bird's Eye:** Top-down view from above
+  - **Sideline:** Side view of the arena
+  - **Close-up:** Detailed view near the action
+  - **Corner:** Diagonal corner view
 - **Lighting:** 
   - HDR environment lighting with dynamic shadows
   - Ambient occlusion for depth
   - Rim lighting on marbles for premium feel
-- **Environment:** Each stadium has unique skybox, fog, and ambient conditions
+  - Colored spotlights (red, blue, green, yellow) for atmosphere
+- **Environment:** Championship arena with stadium stands, trophy platform, and obstacle course
 
 ### Materials & Effects
 
@@ -27,13 +33,19 @@
 - Subsurface scattering for translucent marble effects
 - Fresnel-based edge glow
 
+**Audience Materials:**
+- 3D humanoid figures with detailed faces (eyes, pupils)
+- Team-colored hats and merchandise
+- Animated cheering arms
+- Flags and banners with team colors
+
 **Stadium Materials:**
 - Glossy polished floors with reflections
 - Metallic/rustic elements per theme
 - Emissive accents and neon outlines
 
 **Post-Processing:**
-- Bloom (intensity: 0.8, threshold: 0.6)
+- Bloom (intensity: 0.7, threshold: 0.65)
 - Screen-space reflections
 - Depth of field (subtle, bokeh)
 - Color grading per stadium theme
@@ -148,21 +160,69 @@ Each stadium has a unique dominant color scheme:
 - Current stadium name (bottom-center, fades after 3s)
 - Speed indicator (bottom-right)
 
+### Camera Controls
+- Floating button panel at bottom-right
+- 5 switchable camera presets:
+  - 🔄 Orbit View (default, rotating)
+  - 🦅 Bird's Eye (top-down)
+  - 📐 Sideline (side view)
+  - 🎯 Close-up (action view)
+  - 📷 Corner (diagonal view)
+- Smooth lerp transitions between cameras
+
+### Commentary System
+- **Pre-Match Commentary:**
+  - Welcome phrases for competitors
+  - Team analysis and predictions
+  - Color-coded commentary box (teal border)
+- **In-Match Commentary:**
+  - Lead change announcements
+  - Gem collection callouts
+  - Half-time and final seconds updates
+- **Post-Match Commentary:**
+  - Match analysis phrases
+  - Final score statistics
+  - Team reflections
+  - Winner announcements
+  - Color-coded commentary box (orange border)
+
+### Championship Pre-Match Overlay
+- Displays before each match with hierarchy:
+  - **Championship Standings:** Ranked table with:
+    - Position number (gold/silver/bronze colors)
+    - Team marble icon
+    - Team name
+    - Win-Loss record
+    - Points
+  - **Match Schedule:** Organized by stage:
+    - Group Stage matches with results
+    - Semi-Finals section
+    - Grand Final section
+    - Current match highlighted
+
+### Post-Match Summary Popup
+- Centered overlay showing:
+  - Match title
+  - Winner name with team color
+  - Final score
+- Auto-dismisses after 4 seconds
+
 ### Menu Screens
-- **Main Menu:** Animated marble logo, stadium selection carousel
-- **Stadium Select:** 10 stadium cards with preview images, star ratings
-- **Pause Menu:** Resume, restart, quit options
-- **Results Screen:** Score breakdown, star rating reveal, next stadium button
+- **Main Menu:** Animated marble logo, team showcase carousel
+- **Championship Overlay:** Pre-match leaderboard and schedule
+- **Results Screen:** Champion reveal with confetti, statistics
 
 ### Typography
 - Primary font: "Orbitron" (futuristic, readable)
 - Secondary font: "Rajdhani" (clean UI text)
+- Team names: "Russo One"
 
 ### Visual Style
 - Glassmorphism panels with blur
 - Animated gem icons
 - Particle effects on UI interactions
 - Smooth transitions (300ms ease-out)
+- Commentary box styling for match phases
 
 ---
 
@@ -206,14 +266,17 @@ Each stadium has a unique dominant color scheme:
 ## 8. Acceptance Criteria
 
 1. ✅ Game loads and displays main menu
-2. ✅ All 10 stadiums are selectable and playable
-3. ✅ Marble responds to WASD/Arrow controls smoothly
-4. ✅ Gems are collectible with visual/audio feedback
-5. ✅ Each stadium has unique visual theme
-6. ✅ Timer counts down and ends game appropriately
-7. ✅ Score displays and updates in real-time
-8. ✅ Results screen shows after completing a stadium
-9. ✅ Post-processing effects are visible
-10. ✅ Game runs at acceptable framerate
-11. ✅ Responsive to different screen sizes
-12. ✅ No console errors during gameplay
+2. ✅ Championship simulation runs with proper flow
+3. ✅ **Commentary System:** Pre-match, in-match, and post-match commentary with text display and speech synthesis
+4. ✅ **Pre-Match Overlay:** Championship standings leaderboard with hierarchy (points, wins, losses) and match schedule
+5. ✅ **Multiple Camera Angles:** 5 switchable camera views (orbit, birdseye, sideline, closeup, corner)
+6. ✅ **Enhanced 3D Audience:** Humanoid figures with faces, eyes, arms, team merchandise, flags, and banners with animations
+7. ✅ Marble responds to controls smoothly
+8. ✅ Gems are collectible with visual feedback
+9. ✅ Timer counts down and ends game appropriately
+10. ✅ Score displays and updates in real-time
+11. ✅ Results screen shows champion with confetti celebration
+12. ✅ Post-processing effects are visible
+13. ✅ Game runs at acceptable framerate
+14. ✅ Responsive to different screen sizes
+15. ✅ No console errors during gameplay
