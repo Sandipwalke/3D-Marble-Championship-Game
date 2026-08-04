@@ -239,29 +239,31 @@
         }
         .leaderboard-section, .schedule-section {
             background: rgba(20, 20, 50, 0.95);
-            border-radius: 20px;
-            padding: 25px;
+            border-radius: 15px;
+            padding: 15px;
             border: 2px solid rgba(255, 215, 0, 0.3);
+            max-height: 320px;
+            overflow-y: auto;
         }
         .section-title {
             font-family: 'Orbitron', sans-serif;
-            font-size: 14px;
+            font-size: 11px;
             color: #ffd700;
             text-transform: uppercase;
-            letter-spacing: 3px;
-            margin-bottom: 20px;
+            letter-spacing: 2px;
+            margin-bottom: 10px;
             text-align: center;
         }
         .leaderboard-table {
-            min-width: 280px;
+            min-width: 240px;
         }
         .leaderboard-row {
             display: flex;
             align-items: center;
-            padding: 10px 15px;
-            margin: 5px 0;
+            padding: 5px 10px;
+            margin: 3px 0;
             background: rgba(30, 30, 60, 0.8);
-            border-radius: 10px;
+            border-radius: 6px;
             transition: all 0.3s ease;
         }
         .leaderboard-row.top-2 {
@@ -270,64 +272,64 @@
         }
         .leaderboard-pos {
             font-family: 'Orbitron', sans-serif;
-            font-size: 18px;
+            font-size: 12px;
             font-weight: 700;
-            width: 35px;
+            width: 25px;
             color: #ffd700;
         }
         .leaderboard-pos.gold { color: #ffd700; }
         .leaderboard-pos.silver { color: #c0c0c0; }
         .leaderboard-pos.bronze { color: #cd7f32; }
         .leaderboard-marble {
-            width: 30px;
-            height: 30px;
+            width: 20px;
+            height: 20px;
             border-radius: 50%;
-            margin: 0 15px;
-            box-shadow: 0 0 15px currentColor;
+            margin: 0 8px;
+            box-shadow: 0 0 10px currentColor;
         }
         .leaderboard-name {
             font-family: 'Russo One', sans-serif;
-            font-size: 13px;
+            font-size: 10px;
             flex: 1;
         }
         .leaderboard-stats {
             font-family: 'Orbitron', sans-serif;
-            font-size: 12px;
+            font-size: 9px;
             color: #888;
             text-align: right;
-            margin-right: 10px;
+            margin-right: 8px;
         }
         .leaderboard-pts {
             font-family: 'Orbitron', sans-serif;
-            font-size: 18px;
+            font-size: 14px;
             font-weight: 700;
             color: #00ffcc;
         }
         .schedule-section {
-            max-height: 400px;
+            max-height: 320px;
             overflow-y: auto;
         }
         .schedule-group {
-            margin-bottom: 20px;
+            margin-bottom: 12px;
         }
         .schedule-group-title {
             font-family: 'Orbitron', sans-serif;
-            font-size: 11px;
+            font-size: 10px;
             color: #888;
             text-transform: uppercase;
-            letter-spacing: 2px;
-            margin-bottom: 10px;
-            padding-bottom: 5px;
+            letter-spacing: 1px;
+            margin-bottom: 6px;
+            padding-bottom: 3px;
             border-bottom: 1px solid rgba(255, 215, 0, 0.2);
         }
         .schedule-match {
             display: flex;
             align-items: center;
-            padding: 8px 12px;
-            margin: 4px 0;
+            padding: 4px 8px;
+            margin: 2px 0;
             background: rgba(25, 25, 50, 0.8);
-            border-radius: 8px;
-            font-size: 12px;
+            border-radius: 5px;
+            font-size: 10px;
         }
         .schedule-match.completed { opacity: 0.6; }
         .schedule-match.current { 
@@ -337,11 +339,12 @@
         .match-vs {
             font-family: 'Orbitron', sans-serif;
             color: #ffd700;
-            margin: 0 10px;
+            margin: 0 6px;
+            font-size: 9px;
         }
         .match-result {
             font-family: 'Orbitron', sans-serif;
-            font-size: 10px;
+            font-size: 9px;
             color: #00ffcc;
             margin-left: auto;
         }
@@ -714,68 +717,129 @@
                 "The arena is set, the tension is building!",
                 "Our marble athletes are ready to give their all!",
                 "The crowd is going wild! What a spectacle awaits us!",
-                "Can I get a drumroll please! Here come the marbles!"
+                "Can I get a drumroll please! Here come the marbles!",
+                "The stage is set for an epic showdown!",
+                "Welcome one and all to the marble championship!",
+                "The atmosphere is electric! Champions will be crowned today!",
+                "Brace yourselves for the most thrilling marble race of the year!",
+                "The world's finest marbles have gathered for glory!"
             ],
             preMatchAnalysis: [
                 "{team1} has been training hard for this moment!",
                 "{team2} comes in as strong contenders today!",
                 "This match could go either way! Both teams are ready!",
                 "Our analysts predict an exciting clash ahead!",
-                "The stakes couldn't be higher! Glory awaits the victor!"
+                "The stakes couldn't be higher! Glory awaits the victor!",
+                "{team1} fans are hoping for a repeat of their stunning victory!",
+                "{team2} has been practicing their precision runs!",
+                "The underdogs are ready to shock the world!",
+                "Can the champions defend their title? Let's find out!",
+                "Both {team1} and {team2} have shown incredible form!"
             ],
             preMatchPrediction: [
                 "Prediction: {prediction}!",
                 "Our favorite? {prediction}!",
-                "If we had to guess... {prediction}!"
+                "If we had to guess... {prediction}!",
+                "Bookmakers favor {prediction} today!",
+                "The smart money is on {prediction}!"
             ],
             start: [
                 "And we're underway! The marbles are off!",
                 "The race begins! Watch those marbles go!",
                 "Here we go! Every marble for themselves!",
-                "The competition has started! Go marbles, go!"
+                "The competition has started! Go marbles, go!",
+                "And they're racing! What a start!",
+                "The flag drops! Action packed from the first second!",
+                "Marbles away! Let the battle commence!",
+                "Off they go! The hunt for gems has begun!",
+                "The starting bell rings! Pure chaos on the arena floor!",
+                "And we have lift-off! Marbles hitting top speed!"
             ],
             collecting: [
                 "{team} snags another gem!",
                 "{team} is on fire! Another gem collected!",
                 "{team} adds to their tally!",
-                "Beautiful collection by {team}!"
+                "Beautiful collection by {team}!",
+                "{team} with surgical precision on that gem!",
+                "And {team} claims it! What a run!",
+                "{team}'s marble showing excellent pathfinding!",
+                "The {team} marble is absolutely unstoppable today!",
+                "{team} pounces on that gem! Incredible efficiency!",
+                "Another one for {team}! They're in the zone!",
+                "{team} with a perfectly timed collection!",
+                "The {team} fans are on their feet!",
+                "{team} continues their gem-hunting masterclass!",
+                "That gem never stood a chance against {team}!",
+                "{team} making it look effortless out there!"
             ],
             leadChange: [
                 "{team} takes the lead!",
                 "And {team} surges ahead!",
                 "The lead changes! {team} now in front!",
-                "{team} with a brilliant run to take the lead!"
+                "{team} with a brilliant run to take the lead!",
+                "The tables have turned! {team} now leads!",
+                "A dramatic lead change! {team} steals the advantage!",
+                "{team} takes control! The lead is theirs!",
+                "And just like that, {team} is on top!",
+                "The momentum shifts to {team}! Incredible!",
+                "{team} executes a perfect run to seize the lead!"
             ],
             close: [
                 "It's incredibly close! Any team could win this!",
                 "Neck and neck! This is too close to call!",
-                "The tension is palpable! Three teams within striking distance!"
+                "The tension is palpable! Three teams within striking distance!",
+                "Splitting hairs here! The gap is razor thin!",
+                "Anyone's game! This is edge-of-your-seat stuff!",
+                "The margin is negligible! Championship points on the line!",
+                "Three teams breathing down each other's necks!",
+                "This is too close! The crowd can barely breathe!",
+                "Points are flying in from every direction!",
+                "The competition is absolutely fierce today!"
             ],
             halfTime: [
                 "Half time! {team} leads with {score} gems!",
                 "We hit the halfway point! {team} ahead on {score}!",
-                "Halfway through! {team} with the advantage!"
+                "Halfway through! {team} with the advantage!",
+                "Time check! {team} holding strong at {score}!",
+                "The midpoint bell rings! {team} in control!",
+                "Halfway done! {team} has built a solid lead!",
+                "The second half awaits! {team} takes a {score} gem lead!"
             ],
             finalSeconds: [
                 "Seconds remaining! Anything could happen!",
                 "Final moments! This is anyone's match!",
-                "The clock is ticking! Who will prevail!"
+                "The clock is ticking! Who will prevail!",
+                "TEN SECONDS! The championship hangs in the balance!",
+                "We're in the dying seconds! Heartbreak or glory awaits!",
+                "This is it! The final countdown begins!",
+                "FIVE SECONDS! Will there be a last-second twist?",
+                "The tension is unbearable! One last push from everyone!"
             ],
             winner: [
                 "And the winner is {team}! What a performance!",
                 "{team} takes the victory! Dominant display!",
                 "{team} wins! Simply stunning!",
-                "It's {team}! Champions elect!"
+                "It's {team}! Champions elect!",
+                "{team} crosses the finish line victorious!",
+                "The {team} marble proves why they're the best!",
+                "Historic win for {team}! The crowd goes wild!",
+                "{team} leaves nothing to chance! A thorough victory!"
             ],
             advance: [
                 "{team} advances! Well deserved!",
                 "{team} progresses to the next round!",
-                "Through to the next stage - {team}!"
+                "Through to the next stage - {team}!",
+                "{team} earns their spot in the next round!",
+                "One step closer to glory for {team}!",
+                "{team} celebrates! The dream continues!"
             ],
             champion: [
                 "{team} ARE THE WORLD CHAMPIONS! INCREDIBLE!",
                 "CHAMPIONS! {team} has done it!",
-                "{team} wins the World Championship! History made!"
+                "{team} wins the World Championship! History made!",
+                "{team} stands alone at the top of the world!",
+                "GOLD MEDAL! {team} takes it all!",
+                "{team}! The champions of the marble universe!"
             ],
             // Post-match commentary
             postMatchAnalysis: [
@@ -783,18 +847,32 @@
                 "Both teams gave everything they had today!",
                 "The crowd was on the edge of their seats!",
                 "This is what championship marble racing is all about!",
-                "An absolute spectacle of marble mastery!"
+                "An absolute spectacle of marble mastery!",
+                "That was marble racing at its finest!",
+                "The skills on display were simply phenomenal!",
+                "Fans around the world witnessed greatness today!",
+                "A true test of speed, strategy, and precision!",
+                "The spirit of competition was alive and well!"
             ],
             postMatchStats: [
                 "Final tally: {winner} - {wScore}, {loser} - {lScore}!",
                 "{winner} dominated with {wScore} gems collected!",
-                "The difference maker? Precision and timing!"
+                "The difference maker? Precision and timing!",
+                "{winner} collected {wScore} gems to {loser}'s {lScore}!",
+                "A {diff} gem difference in the end!",
+                "The statistics don't lie - {winner} was sublime!"
             ],
             postMatchReflection: [
                 "{winner} showed why they're championship material!",
                 "Credit to {loser} for a valiant effort!",
                 "This performance will be remembered for years!",
-                "Championship glory achieved! What a journey!"
+                "Championship glory achieved! What a journey!",
+                "{winner} writes another chapter in marble history!",
+                "{loser} can hold their heads high - they gave their all!",
+                "The {winner} training regimen clearly paid off!",
+                "From {loser} to champions - what a story!",
+                "Today {winner} proved they belong at the top!",
+                "The marble racing world will remember this day!"
             ]
         };
 
@@ -1818,18 +1896,23 @@
                 gameState.groupResults[t.id] = { wins: 0, losses: 0, points: 0, gemsCollected: 0, matches: 0 };
             });
 
-            // Group stage: each team plays others once
+            // Group stage: 20 teams - each team plays 1 match (10 matches)
+            const shuffled = [...Array(20).keys()].sort(() => Math.random() - 0.5);
             gameState.matchSchedule = [
-                [0, 1], [2, 3], [0, 2], [1, 3], [0, 3], [1, 2]
+                [shuffled[0], shuffled[1]], [shuffled[2], shuffled[3]],
+                [shuffled[4], shuffled[5]], [shuffled[6], shuffled[7]],
+                [shuffled[8], shuffled[9]], [shuffled[10], shuffled[11]],
+                [shuffled[12], shuffled[13]], [shuffled[14], shuffled[15]],
+                [shuffled[16], shuffled[17]], [shuffled[18], shuffled[19]]
             ];
 
-            speak("Welcome ladies and gentlemen to the MARBLE WORLD CHAMPIONSHIP 2024! Four elite teams will battle for ultimate glory!");
+            speak("Welcome ladies and gentlemen to the MARBLE WORLD CHAMPIONSHIP 2024! Twenty nations will compete for ultimate glory!");
             setTimeout(() => startGroupStage(), 4000);
         }
 
         function startGroupStage() {
             gameState.phase = 'group';
-            speak("The group stage begins! Each team will face off in thrilling matches!");
+            speak("The group stage begins! Ten thrilling matches await us!");
             setTimeout(() => playNextMatch(), 3500);
         }
 
@@ -1841,10 +1924,10 @@
                     if (aPts !== bPts) return bPts - aPts;
                     return b.gemsCollected - a.gemsCollected;
                 });
-                const top2 = [sorted[0], sorted[1]];
+                const top4 = sorted.slice(0, 4);
 
-                speak(`Group stage complete! ${top2[0].name} and ${top2[1].name} advance to the Semi-Finals!`);
-                gameState.semiFinalists = top2;
+                speak(`Group stage complete! ${top4[0].name}, ${top4[1].name}, ${top4[2].name}, and ${top4[3].name} advance to the Semi-Finals!`);
+                gameState.qualifiers = top4;
                 setTimeout(() => startSemiFinals(), 5000);
                 return;
             }
@@ -2052,19 +2135,22 @@
             setTimeout(() => playNextMatch(), 6000);
         }
 
-        function startSemiFinals() {
+        function startSemiFinals(qualifiers) {
             gameState.phase = 'semi';
-            const [t1, t2] = gameState.semiFinalists;
+            gameState.semiFinalists = qualifiers;
+            gameState.semiMatchIndex = 0;
+            
+            const t1 = qualifiers[0], t2 = qualifiers[1];
 
-            document.getElementById('match-round').textContent = '⚡ Semi-Final';
-            document.getElementById('match-number').textContent = 'Semi-Final 1';
+            document.getElementById('match-round').textContent = '⚡ Semi-Finals';
+            document.getElementById('match-number').textContent = 'Semi-Final 1 of 2';
 
             // Show pre-match overlay
             showPreMatchOverlay('semi', { team1: t1, team2: t2 });
             setCommentaryStyle('pre-match');
-            speak("SEMI-FINALS time! The best teams battle for a place in the Grand Final!");
+            speak("SEMI-FINALS time! Four teams battle for a place in the Grand Final!");
             setTimeout(() => {
-                speak(`${t1.name} takes on ${t2.name}! Winner goes to the Grand Final!`);
+                speak(`${t1.name} takes on ${t2.name}! Winner goes through!`);
             }, 3000);
             
             setTimeout(() => {
@@ -2080,26 +2166,50 @@
             const winner = sorted[0];
 
             setCommentaryStyle('post-match');
-            speak(`${winner.team.name} advances to the GRAND FINAL! What a performance!`);
-            gameState.finalist1 = winner.team;
+            speak(`${winner.team.name} wins their semi-final!`);
+            
+            // Store semi-final winners
+            if (!gameState.semiWinners) gameState.semiWinners = [];
+            gameState.semiWinners.push(winner.team);
             updateScoreboard();
 
-            setTimeout(() => startFinal(), 5000);
+            gameState.semiMatchIndex++;
+            
+            if (gameState.semiMatchIndex < 2) {
+                // Play second semi-final
+                setTimeout(() => {
+                    const t3 = gameState.semiFinalists[2], t4 = gameState.semiFinalists[3];
+                    document.getElementById('match-number').textContent = 'Semi-Final 2 of 2';
+                    showPreMatchOverlay('semi', { team1: t3, team2: t4 });
+                    setCommentaryStyle('pre-match');
+                    speak(`${t3.name} versus ${t4.name}! The second semi-final begins!`);
+                    setTimeout(() => {
+                        hidePreMatchOverlay();
+                        setCommentaryStyle('');
+                    }, 3000);
+                    setTimeout(() => setupMatch([t3, t4]), 6000);
+                }, 5000);
+            } else {
+                // Both semi-finals done, start final
+                setTimeout(() => startFinal(), 5000);
+            }
         }
 
         function startFinal() {
             gameState.phase = 'final';
-            const opponent = TEAMS.find(t => t.id !== gameState.finalist1.id);
+            const finalists = gameState.semiWinners || [gameState.qualifiers?.[0], gameState.qualifiers?.[1]];
+            const finalist1 = finalists[0];
+            const finalist2 = finalists[1];
 
             document.getElementById('match-round').textContent = '🏆 THE GRAND FINAL';
             document.getElementById('match-number').textContent = 'Final Match';
 
             // Show pre-match overlay
-            showPreMatchOverlay('final', { team1: gameState.finalist1, team2: opponent });
+            showPreMatchOverlay('final', { team1: finalist1, team2: finalist2 });
             setCommentaryStyle('pre-match');
             speak("LADIES AND GENTLEMEN! THE GRAND FINAL!");
             setTimeout(() => {
-                speak(`${gameState.finalist1.name} versus ${opponent.name}!`);
+                speak(`${finalist1.name} versus ${finalist2.name}!`);
             }, 2500);
             setTimeout(() => {
                 speak("Only ONE can be World Champion! Let the battle begin!");
@@ -2110,7 +2220,7 @@
                 setCommentaryStyle('');
             }, 8000);
             
-            setTimeout(() => setupMatch([gameState.finalist1, opponent]), 11000);
+            setTimeout(() => setupMatch([finalist1, finalist2]), 11000);
         }
 
         function endFinal() {
@@ -2297,6 +2407,21 @@
                             
                             createCollectEffect(g.position.clone(), m.team.color, points);
                             updateScoreboard();
+                            
+                            // Commentary for gem collection (random, not every time)
+                            if (Math.random() < 0.3) { // 30% chance
+                                const phrases = COMMENTARY_PHRASES.collecting;
+                                speak(randomPhrase(phrases).replace('{team}', m.team.name));
+                            }
+                            
+                            // Commentary for close races
+                            if (gameState.marbles.length >= 2) {
+                                const scores = gameState.marbles.map(mb => mb.score).sort((a, b) => b - a);
+                                const diff = scores[0] - (scores[1] || 0);
+                                if (diff <= 2 && Math.random() < 0.2) {
+                                    speak(randomPhrase(COMMENTARY_PHRASES.close));
+                                }
+                            }
                         }
                     }
                 });
