@@ -255,15 +255,24 @@
             text-align: center;
         }
         .leaderboard-table {
-            min-width: 240px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            justify-content: flex-start;
+        }
+        .leaderboard-column {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            min-width: 140px;
+            max-width: 150px;
         }
         .leaderboard-row {
             display: flex;
             align-items: center;
-            padding: 5px 10px;
-            margin: 3px 0;
+            padding: 4px 8px;
             background: rgba(30, 30, 60, 0.8);
-            border-radius: 6px;
+            border-radius: 5px;
             transition: all 0.3s ease;
         }
         .leaderboard-row.top-2 {
@@ -272,36 +281,39 @@
         }
         .leaderboard-pos {
             font-family: 'Orbitron', sans-serif;
-            font-size: 12px;
+            font-size: 11px;
             font-weight: 700;
-            width: 25px;
+            width: 20px;
             color: #ffd700;
         }
         .leaderboard-pos.gold { color: #ffd700; }
         .leaderboard-pos.silver { color: #c0c0c0; }
         .leaderboard-pos.bronze { color: #cd7f32; }
         .leaderboard-marble {
-            width: 20px;
-            height: 20px;
+            width: 16px;
+            height: 16px;
             border-radius: 50%;
-            margin: 0 8px;
-            box-shadow: 0 0 10px currentColor;
+            margin: 0 6px;
+            box-shadow: 0 0 8px currentColor;
         }
         .leaderboard-name {
             font-family: 'Russo One', sans-serif;
-            font-size: 10px;
+            font-size: 9px;
             flex: 1;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
         }
         .leaderboard-stats {
             font-family: 'Orbitron', sans-serif;
-            font-size: 9px;
+            font-size: 8px;
             color: #888;
             text-align: right;
-            margin-right: 8px;
+            margin-right: 4px;
         }
         .leaderboard-pts {
             font-family: 'Orbitron', sans-serif;
-            font-size: 14px;
+            font-size: 11px;
             font-weight: 700;
             color: #00ffcc;
         }
@@ -1085,21 +1097,36 @@
                 return (b.gemsCollected || 0) - (a.gemsCollected || 0);
             });
 
-            table.innerHTML = sorted.map((team, i) => {
-                const posClass = i === 0 ? 'gold' : i === 1 ? 'silver' : i === 2 ? 'bronze' : '';
-                const rowClass = i < 2 ? 'top-2' : '';
-                const hex = '#' + team.color.toString(16).padStart(6, '0');
-                const pts = team.points || 0;
-                return `
-                    <div class="leaderboard-row ${rowClass}">
-                        <div class="leaderboard-pos ${posClass}">${i + 1}</div>
-                        <div class="leaderboard-marble" style="background: radial-gradient(circle at 30% 30%, ${hex}, ${getHex(team.emissive)}); color: ${hex}"></div>
-                        <div class="leaderboard-name">${team.name}</div>
-                        <div class="leaderboard-stats">${team.wins || 0}W-${team.losses || 0}L</div>
-                        <div class="leaderboard-pts">${pts} pts</div>
-                    </div>
-                `;
-            }).join('');
+            // Split into 4 columns
+            const cols = 4;
+            const perCol = Math.ceil(sorted.length / cols);
+            let html = '';
+            
+            for (let col = 0; col < cols; col++) {
+                html += '<div class="leaderboard-column">';
+                const start = col * perCol;
+                const end = Math.min(start + perCol, sorted.length);
+                
+                for (let i = start; i < end; i++) {
+                    const team = sorted[i];
+                    const posClass = i === 0 ? 'gold' : i === 1 ? 'silver' : i === 2 ? 'bronze' : '';
+                    const rowClass = i < 2 ? 'top-2' : '';
+                    const hex = '#' + team.color.toString(16).padStart(6, '0');
+                    const pts = team.points || 0;
+                    html += `
+                        <div class="leaderboard-row ${rowClass}">
+                            <div class="leaderboard-pos ${posClass}">${i + 1}</div>
+                            <div class="leaderboard-marble" style="background: radial-gradient(circle at 30% 30%, ${hex}, ${getHex(team.emissive)}); color: ${hex}"></div>
+                            <div class="leaderboard-name">${team.name}</div>
+                            <div class="leaderboard-stats">${team.wins || 0}W-${team.losses || 0}L</div>
+                            <div class="leaderboard-pts">${pts}</div>
+                        </div>
+                    `;
+                }
+                html += '</div>';
+            }
+
+            table.innerHTML = html;
         }
 
         function updateSchedule() {
