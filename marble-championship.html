@@ -2715,29 +2715,32 @@
                     let moveZ = dz / dist;
                     
                     // Check for nearby obstacles and handle collisions
-                    if (obstaclesGroup) {
-                        obstaclesGroup.children.forEach(obs => {
-                            const ox = marble.mesh.position.x - obs.position.x;
-                            const oz = marble.mesh.position.z - obs.position.z;
+                    if (obstaclesGroup && obstaclesGroup.children.length > 0) {
+                        const marblePos = marble.mesh.position;
+                        for (let i = 0; i < obstaclesGroup.children.length; i++) {
+                            const obs = obstaclesGroup.children[i];
+                            const ox = marblePos.x - obs.position.x;
+                            const oz = marblePos.z - obs.position.z;
                             const obstacleDist = Math.sqrt(ox*ox + oz*oz);
+                            
+                            // Skip if too far
+                            if (obstacleDist > 15) continue;
                             
                             // Get obstacle radius based on its size
                             const obsRadius = obs.geometry.parameters?.radiusTop || 
-                                           obs.geometry.parameters?.radius ||
-                                           obs.geometry.parameters?.width ? 
-                                           (obs.geometry.parameters.width || 5) / 2 : 3;
+                                           obs.geometry.parameters?.radius || 3;
                             
                             const minDist = MARBLE_RADIUS + obsRadius;
                             
                             // Hard collision - push marble out of obstacle
-                            if (obstacleDist < minDist && obstacleDist > 0) {
+                            if (obstacleDist < minDist && obstacleDist > 0.1) {
                                 // Calculate push direction (away from obstacle)
                                 const pushX = ox / obstacleDist;
                                 const pushZ = oz / obstacleDist;
                                 
                                 // Push marble out of collision
-                                marble.mesh.position.x = obs.position.x + pushX * (minDist + 0.1);
-                                marble.mesh.position.z = obs.position.z + pushZ * (minDist + 0.1);
+                                marblePos.x = obs.position.x + pushX * (minDist + 0.1);
+                                marblePos.z = obs.position.z + pushZ * (minDist + 0.1);
                                 
                                 // Bounce effect - reverse some momentum perpendicular to obstacle
                                 const dotProduct = moveX * pushX + moveZ * pushZ;
@@ -2746,14 +2749,13 @@
                                     moveZ -= 2 * dotProduct * pushZ;
                                 }
                             }
-                            
                             // Soft avoidance for nearby obstacles
-                            if (obstacleDist < 15 && obstacleDist > minDist) {
-                                const pushStrength = (15 - obstacleDist) / 15 * 0.5;
+                            else if (obstacleDist < 15) {
+                                const pushStrength = (15 - obstacleDist) / 15 * 0.4;
                                 moveX -= (ox / obstacleDist) * pushStrength;
                                 moveZ -= (oz / obstacleDist) * pushStrength;
                             }
-                        });
+                        }
                     }
                     
                     // Re-normalize after collision handling
@@ -2829,48 +2831,61 @@
         }
 
         function checkCollisions() {
-            gameState.marbles.forEach(m => {
-                gemsGroup.children.forEach(g => {
-                    if (!g.userData.collected) {
-                        // Calculate distance based on actual marble height (1.8)
-                        const dist3D = m.mesh.position.distanceTo(g.position);
-                        // Require marble to be closer to elevated gems (they're harder to collect)
-                        const requiredDist = g.userData.type === 'bonus' ? 4.5 : 
-                                            g.userData.type === 'high' ? 3.5 : 
-                                            g.userData.type === 'elevated' ? 3 : 2.8;
+            // Get gems array once to avoid repeated property access
+            const gems = gemsGroup.children;
+            const marbles = gameState.marbles;
+            
+            for (let i = 0; i < marbles.length; i++) {
+                const m = marbles[i];
+                const mPos = m.mesh.position;
+                
+                for (let j = 0; j < gems.length; j++) {
+                    const g = gems[j];
+                    if (g.userData.collected) continue;
+                    
+                    // Calculate squared distance (faster than actual distance)
+                    const dx = mPos.x - g.position.x;
+                    const dy = mPos.y - g.position.y;
+                    const dz = mPos.z - g.position.z;
+                    const distSq = dx*dx + dy*dy + dz*dz;
+                    
+                    // Require marble to be closer to elevated gems (they're harder to collect)
+                    const requiredDist = g.userData.type === 'bonus' ? 4.5 : 
+                                        g.userData.type === 'high' ? 3.5 : 
+                                        g.userData.type === 'elevated' ? 3 : 2.8;
+                    const requiredDistSq = requiredDist * requiredDist;
+                    
+                    if (distSq < requiredDistSq) {
+                        g.userData.collected = true;
+                        g.visible = false;
                         
-                        if (dist3D < requiredDist) {
-                            g.userData.collected = true;
-                            g.visible = false;
-                            
-                            // Award points based on gem type
-                            const points = g.userData.points || 10;
-                            m.score += points;
-                            
-                            createCollectEffect(g.position.clone(), m.team.color, points);
-                            updateScoreboard();
-                            
-                            // Play collect sound
-                            playCollect();
-                            
-                            // Commentary for gem collection (random, not every time)
-                            if (Math.random() < 0.3) { // 30% chance
-                                const phrases = COMMENTARY_PHRASES.collecting;
-                                speak(randomPhrase(phrases).replace('{team}', m.team.name));
-                            }
-                            
-                            // Commentary for close races
-                            if (gameState.marbles.length >= 2) {
-                                const scores = gameState.marbles.map(mb => mb.score).sort((a, b) => b - a);
-                                const diff = scores[0] - (scores[1] || 0);
-                                if (diff <= 2 && Math.random() < 0.2) {
-                                    speak(randomPhrase(COMMENTARY_PHRASES.close));
-                                }
+                        // Award points based on gem type
+                        const points = g.userData.points || 10;
+                        m.score += points;
+                        
+                        createCollectEffect(g.position.clone(), m.team.color, points);
+                        updateScoreboard();
+                        
+                        // Play collect sound
+                        playCollect();
+                        
+                        // Commentary for gem collection (random, not every time)
+                        if (Math.random() < 0.3) { // 30% chance
+                            const phrases = COMMENTARY_PHRASES.collecting;
+                            speak(randomPhrase(phrases).replace('{team}', m.team.name));
+                        }
+                        
+                        // Commentary for close races
+                        if (marbles.length >= 2) {
+                            const scores = marbles.map(mb => mb.score).sort((a, b) => b - a);
+                            const diff = scores[0] - (scores[1] || 0);
+                            if (diff <= 2 && Math.random() < 0.2) {
+                                speak(randomPhrase(COMMENTARY_PHRASES.close));
                             }
                         }
                     }
-                });
-            });
+                }
+            }
         }
 
         function createCollectEffect(pos, color, points = 10) {
@@ -3006,7 +3021,13 @@
 
             if (gameState.phase !== 'menu') {
                 gameState.marbles.forEach(m => updateAI(m, dt));
-                checkCollisions();
+                // Throttle collision checks to every 2 frames for performance
+                if (!gameState._collisionFrameCount) gameState._collisionFrameCount = 0;
+                gameState._collisionFrameCount++;
+                if (gameState._collisionFrameCount >= 2) {
+                    checkCollisions();
+                    gameState._collisionFrameCount = 0;
+                }
                 updateTrails();
             }
 
