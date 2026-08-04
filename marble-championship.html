@@ -1,0 +1,1995 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Marble Championship 3D</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Rajdhani', sans-serif;
+            background: #0a0a0f;
+            color: #fff;
+            overflow: hidden;
+            min-height: 100vh;
+        }
+
+        #game-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+        }
+
+        canvas {
+            display: block;
+        }
+
+        .ui-layer {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 100;
+        }
+
+        .ui-layer > * {
+            pointer-events: auto;
+        }
+
+        /* HUD */
+        #hud {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            padding: 20px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            opacity: 0;
+            transition: opacity 0.5s ease;
+        }
+
+        #hud.visible {
+            opacity: 1;
+        }
+
+        .hud-panel {
+            background: rgba(10, 10, 20, 0.7);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 16px;
+            padding: 15px 25px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4),
+                        inset 0 1px 0 rgba(255, 255, 255, 0.1);
+        }
+
+        .hud-score {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 28px;
+            font-weight: 700;
+            background: linear-gradient(135deg, #ffd700, #ff9500);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-shadow: 0 0 30px rgba(255, 200, 0, 0.5);
+        }
+
+        .hud-gems {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 22px;
+            font-weight: 600;
+            color: #00ffcc;
+        }
+
+        .gem-icon {
+            width: 28px;
+            height: 28px;
+            background: linear-gradient(135deg, #00ffcc, #00ff88);
+            clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+            animation: gemPulse 1.5s ease-in-out infinite;
+        }
+
+        @keyframes gemPulse {
+            0%, 100% { transform: scale(1); filter: brightness(1); }
+            50% { transform: scale(1.1); filter: brightness(1.3); }
+        }
+
+        .hud-timer {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 32px;
+            font-weight: 700;
+            color: #fff;
+            text-align: center;
+        }
+
+        .hud-timer.warning {
+            color: #ff4444;
+            animation: timerPulse 0.5s ease-in-out infinite;
+        }
+
+        @keyframes timerPulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        .hud-speed {
+            font-size: 18px;
+            color: #888;
+        }
+
+        .speed-bar {
+            width: 100px;
+            height: 6px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 3px;
+            margin-top: 5px;
+            overflow: hidden;
+        }
+
+        .speed-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #00ff88, #00ffcc, #ffdd00, #ff6600);
+            border-radius: 3px;
+            transition: width 0.1s ease;
+        }
+
+        /* Stadium Name */
+        #stadium-name {
+            position: fixed;
+            bottom: 100px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-family: 'Orbitron', sans-serif;
+            font-size: 24px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 4px;
+            color: #fff;
+            text-shadow: 0 0 20px currentColor;
+            opacity: 0;
+            transition: opacity 0.5s ease;
+            pointer-events: none;
+        }
+
+        #stadium-name.visible {
+            opacity: 1;
+        }
+
+        /* Main Menu */
+        #main-menu {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, #0a0a1a 0%, #1a0a2e 50%, #0a1a2e 100%);
+            z-index: 200;
+            transition: opacity 0.5s ease, visibility 0.5s ease;
+        }
+
+        #main-menu.hidden {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+        }
+
+        .menu-logo {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 48px;
+            font-weight: 900;
+            text-transform: uppercase;
+            letter-spacing: 8px;
+            margin-bottom: 10px;
+            background: linear-gradient(135deg, #ffd700, #ff6600, #ff0066, #9d4edd, #00ffcc);
+            background-size: 300% 300%;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: logoGradient 5s ease infinite;
+            text-shadow: 0 0 60px rgba(255, 200, 0, 0.5);
+        }
+
+        @keyframes logoGradient {
+            0%, 100% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+        }
+
+        .menu-subtitle {
+            font-size: 18px;
+            color: #888;
+            letter-spacing: 6px;
+            text-transform: uppercase;
+            margin-bottom: 60px;
+        }
+
+        .menu-marble {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            background: radial-gradient(circle at 30% 30%, #fff, #888, #333);
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5),
+                        0 0 40px rgba(255, 200, 0, 0.3),
+                        inset -10px -10px 30px rgba(0, 0, 0, 0.3);
+            margin-bottom: 50px;
+            animation: marbleFloat 3s ease-in-out infinite;
+        }
+
+        @keyframes marbleFloat {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            50% { transform: translateY(-20px) rotate(180deg); }
+        }
+
+        .menu-btn {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 18px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            padding: 18px 50px;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .menu-btn.primary {
+            background: linear-gradient(135deg, #ffd700, #ff9500);
+            color: #000;
+            box-shadow: 0 10px 40px rgba(255, 200, 0, 0.4);
+        }
+
+        .menu-btn.secondary {
+            background: rgba(255, 255, 255, 0.1);
+            color: #fff;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            margin-top: 20px;
+        }
+
+        .menu-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 15px 50px rgba(255, 200, 0, 0.6);
+        }
+
+        .menu-btn:active {
+            transform: scale(0.98);
+        }
+
+        /* Stadium Select */
+        #stadium-select {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 40px;
+            background: linear-gradient(135deg, #0a0a1a 0%, #1a0a2e 50%, #0a1a2e 100%);
+            z-index: 200;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.5s ease, visibility 0.5s ease;
+        }
+
+        #stadium-select.visible {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .stadium-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 32px;
+            font-weight: 700;
+            margin-bottom: 40px;
+            background: linear-gradient(135deg, #fff, #aaa);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .stadium-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 20px;
+            max-width: 1200px;
+            width: 100%;
+            padding: 20px;
+        }
+
+        .stadium-card {
+            aspect-ratio: 1;
+            border-radius: 20px;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+        }
+
+        .stadium-card:hover {
+            transform: translateY(-10px) scale(1.02);
+            border-color: #ffd700;
+            box-shadow: 0 20px 50px rgba(255, 200, 0, 0.3);
+        }
+
+        .stadium-card.locked {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .stadium-card.locked:hover {
+            transform: none;
+            border-color: transparent;
+            box-shadow: none;
+        }
+
+        .stadium-preview {
+            width: 100%;
+            height: 100%;
+            position: absolute;
+            top: 0;
+            left: 0;
+        }
+
+        .stadium-info {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            padding: 20px;
+            background: linear-gradient(transparent, rgba(0, 0, 0, 0.9));
+        }
+
+        .stadium-name-text {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 12px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 5px;
+        }
+
+        .stadium-stars {
+            display: flex;
+            gap: 3px;
+        }
+
+        .star {
+            width: 16px;
+            height: 16px;
+            background: #333;
+            clip-path: polygon(50% 0%, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%);
+        }
+
+        .star.earned {
+            background: linear-gradient(135deg, #ffd700, #ff9500);
+        }
+
+        .lock-icon {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 40px;
+            color: #666;
+        }
+
+        .back-btn {
+            position: absolute;
+            top: 30px;
+            left: 30px;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.1);
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            color: #fff;
+            font-size: 24px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .back-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: scale(1.1);
+        }
+
+        /* Results Screen */
+        #results-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background: rgba(10, 10, 20, 0.95);
+            backdrop-filter: blur(20px);
+            z-index: 300;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.5s ease, visibility 0.5s ease;
+        }
+
+        #results-screen.visible {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .results-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 42px;
+            font-weight: 900;
+            margin-bottom: 40px;
+            background: linear-gradient(135deg, #ffd700, #ff9500);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .results-stars {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 40px;
+        }
+
+        .results-star {
+            width: 60px;
+            height: 60px;
+            background: #333;
+            clip-path: polygon(50% 0%, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%);
+            transition: all 0.5s ease;
+        }
+
+        .results-star.earned {
+            background: linear-gradient(135deg, #ffd700, #ff9500);
+            animation: starPop 0.5s ease backwards;
+        }
+
+        .results-star:nth-child(1).earned { animation-delay: 0.3s; }
+        .results-star:nth-child(2).earned { animation-delay: 0.6s; }
+        .results-star:nth-child(3).earned { animation-delay: 0.9s; }
+
+        @keyframes starPop {
+            0% { transform: scale(0) rotate(-180deg); }
+            50% { transform: scale(1.3) rotate(0deg); }
+            100% { transform: scale(1) rotate(0deg); }
+        }
+
+        .results-breakdown {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 20px;
+            padding: 30px 50px;
+            margin-bottom: 40px;
+        }
+
+        .results-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 0;
+            font-size: 20px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .results-row:last-child {
+            border-bottom: none;
+            padding-top: 15px;
+            margin-top: 10px;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 24px;
+            font-weight: 700;
+            color: #ffd700;
+        }
+
+        .results-label {
+            color: #888;
+        }
+
+        .results-value {
+            font-weight: 600;
+        }
+
+        .results-buttons {
+            display: flex;
+            gap: 20px;
+        }
+
+        /* Pause Menu */
+        #pause-menu {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background: rgba(10, 10, 20, 0.9);
+            backdrop-filter: blur(10px);
+            z-index: 250;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.3s ease, visibility 0.3s ease;
+        }
+
+        #pause-menu.visible {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .pause-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 36px;
+            font-weight: 700;
+            margin-bottom: 40px;
+            color: #fff;
+        }
+
+        /* Controls hint */
+        #controls-hint {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(10, 10, 20, 0.8);
+            backdrop-filter: blur(10px);
+            padding: 15px 30px;
+            border-radius: 30px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            font-size: 14px;
+            color: #888;
+            display: flex;
+            gap: 30px;
+            opacity: 0;
+            transition: opacity 0.5s ease;
+            pointer-events: none;
+        }
+
+        #controls-hint.visible {
+            opacity: 1;
+        }
+
+        .control-key {
+            display: inline-block;
+            background: rgba(255, 255, 255, 0.1);
+            padding: 5px 12px;
+            border-radius: 6px;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 12px;
+            margin: 0 5px;
+        }
+
+        /* Loading */
+        #loading {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #0a0a0f;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            transition: opacity 0.5s ease;
+        }
+
+        #loading.hidden {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .loading-spinner {
+            width: 60px;
+            height: 60px;
+            border: 4px solid rgba(255, 200, 0, 0.2);
+            border-top-color: #ffd700;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-bottom: 20px;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .loading-text {
+            font-family: 'Orbitron', sans-serif;
+            color: #888;
+            letter-spacing: 4px;
+        }
+
+        /* Responsive */
+        @media (max-width: 1200px) {
+            .stadium-grid {
+                grid-template-columns: repeat(4, 1fr);
+            }
+        }
+
+        @media (max-width: 900px) {
+            .stadium-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+
+        @media (max-width: 600px) {
+            .stadium-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            .menu-logo {
+                font-size: 28px;
+                letter-spacing: 4px;
+            }
+            .hud-score {
+                font-size: 20px;
+            }
+            .hud-timer {
+                font-size: 24px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="game-container"></div>
+
+    <div id="loading">
+        <div class="loading-spinner"></div>
+        <div class="loading-text">LOADING</div>
+    </div>
+
+    <div id="main-menu">
+        <div class="menu-marble"></div>
+        <h1 class="menu-logo">Marble Championship</h1>
+        <p class="menu-subtitle">3D Racing Experience</p>
+        <button class="menu-btn primary" id="play-btn">Play Now</button>
+        <button class="menu-btn secondary" id="stadiums-btn">Select Stadium</button>
+    </div>
+
+    <div id="stadium-select">
+        <button class="back-btn" id="back-to-menu">&#8592;</button>
+        <h2 class="stadium-title">Select Stadium</h2>
+        <div class="stadium-grid" id="stadium-grid"></div>
+    </div>
+
+    <div id="hud">
+        <div class="hud-panel">
+            <div class="hud-gems">
+                <div class="gem-icon"></div>
+                <span id="gem-count">0</span>
+            </div>
+        </div>
+        <div class="hud-panel">
+            <div class="hud-timer" id="timer">90</div>
+        </div>
+        <div class="hud-panel" style="text-align: right;">
+            <div class="hud-score"><span id="score">0</span></div>
+            <div class="hud-speed">
+                SPEED
+                <div class="speed-bar">
+                    <div class="speed-fill" id="speed-fill" style="width: 0%"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="stadium-name">Neon City</div>
+
+    <div id="controls-hint">
+        <span><span class="control-key">WASD</span> Move</span>
+        <span><span class="control-key">SPACE</span> Boost</span>
+        <span><span class="control-key">SHIFT</span> Slow-mo</span>
+        <span><span class="control-key">ESC</span> Pause</span>
+    </div>
+
+    <div id="pause-menu">
+        <h2 class="pause-title">PAUSED</h2>
+        <button class="menu-btn primary" id="resume-btn">Resume</button>
+        <button class="menu-btn secondary" id="restart-btn">Restart</button>
+        <button class="menu-btn secondary" id="quit-btn">Quit</button>
+    </div>
+
+    <div id="results-screen">
+        <h2 class="results-title" id="results-title">STAGE COMPLETE!</h2>
+        <div class="results-stars" id="results-stars">
+            <div class="results-star"></div>
+            <div class="results-star"></div>
+            <div class="results-star"></div>
+        </div>
+        <div class="results-breakdown">
+            <div class="results-row">
+                <span class="results-label">Gems Collected</span>
+                <span class="results-value" id="results-gems">0</span>
+            </div>
+            <div class="results-row">
+                <span class="results-label">Time Bonus</span>
+                <span class="results-value" id="results-time">0</span>
+            </div>
+            <div class="results-row">
+                <span class="results-label">Total Score</span>
+                <span class="results-value" id="results-total">0</span>
+            </div>
+        </div>
+        <div class="results-buttons">
+            <button class="menu-btn secondary" id="results-menu-btn">Menu</button>
+            <button class="menu-btn primary" id="results-next-btn">Next Stadium</button>
+        </div>
+    </div>
+
+    <script type="importmap">
+    {
+        "imports": {
+            "three": "https://cdn.jsdelivr.net/npm/three@0.158.0/build/three.module.js",
+            "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.158.0/examples/jsm/"
+        }
+    }
+    </script>
+
+    <script type="module">
+        import * as THREE from 'three';
+        import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+        import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+        import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+        import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
+
+        // Stadium configurations
+        const STADIUMS = [
+            {
+                id: 1, name: 'Neon City', unlocked: true,
+                colors: { primary: '#9D4EDD', secondary: '#FF006E', ambient: '#1a0a2e', fog: '#0a0a1a' },
+                bgGradient: ['#0a0a1a', '#1a0a2e', '#2a1a4e'],
+                gems: 30, time: 90,
+                theme: 'synthwave'
+            },
+            {
+                id: 2, name: 'Ancient Temple', unlocked: true,
+                colors: { primary: '#C9A227', secondary: '#8B4513', ambient: '#1a1408', fog: '#0d0a05' },
+                bgGradient: ['#0d0a05', '#1a1408', '#2a2010'],
+                gems: 25, time: 120,
+                theme: 'ruins'
+            },
+            {
+                id: 3, name: 'Frozen Glacier', unlocked: false,
+                colors: { primary: '#00B4D8', secondary: '#CAF0F8', ambient: '#0a1a2a', fog: '#051520' },
+                bgGradient: ['#051520', '#0a1a2a', '#0f2540'],
+                gems: 35, time: 100,
+                theme: 'ice'
+            },
+            {
+                id: 4, name: 'Volcanic Forge', unlocked: false,
+                colors: { primary: '#FF4500', secondary: '#FF6B35', ambient: '#2a0a00', fog: '#150500' },
+                bgGradient: ['#150500', '#2a0a00', '#401500'],
+                gems: 25, time: 90,
+                theme: 'lava'
+            },
+            {
+                id: 5, name: 'Space Station', unlocked: false,
+                colors: { primary: '#4A90D9', secondary: '#C0C0C0', ambient: '#0a0a1a', fog: '#050510' },
+                bgGradient: ['#050510', '#0a0a1a', '#101025'],
+                gems: 40, time: 110,
+                theme: 'space'
+            },
+            {
+                id: 6, name: 'Enchanted Forest', unlocked: false,
+                colors: { primary: '#228B22', secondary: '#FFD700', ambient: '#0a1a0a', fog: '#051005' },
+                bgGradient: ['#051005', '#0a1a0a', '#0f250f'],
+                gems: 30, time: 100,
+                theme: 'forest'
+            },
+            {
+                id: 7, name: 'Desert Oasis', unlocked: false,
+                colors: { primary: '#F4A460', secondary: '#20B2AA', ambient: '#1a1510', fog: '#100a05' },
+                bgGradient: ['#100a05', '#1a1510', '#252015'],
+                gems: 35, time: 95,
+                theme: 'desert'
+            },
+            {
+                id: 8, name: 'Haunted Mansion', unlocked: false,
+                colors: { primary: '#4A0E4E', secondary: '#2F2F2F', ambient: '#0a050a', fog: '#050208' },
+                bgGradient: ['#050208', '#0a050a', '#100810'],
+                gems: 25, time: 130,
+                theme: 'haunted'
+            },
+            {
+                id: 9, name: 'Underwater Realm', unlocked: false,
+                colors: { primary: '#00CED1', secondary: '#FF7F50', ambient: '#001a1a', fog: '#001010' },
+                bgGradient: ['#001010', '#001a1a', '#002525'],
+                gems: 35, time: 105,
+                theme: 'underwater'
+            },
+            {
+                id: 10, name: 'Crystal Cavern', unlocked: false,
+                colors: { primary: '#FF00FF', secondary: '#00FFFF', ambient: '#0a0a1a', fog: '#050510' },
+                bgGradient: ['#050510', '#0a0a1a', '#101025'],
+                gems: 45, time: 120,
+                theme: 'crystal'
+            }
+        ];
+
+        // Game state
+        let gameState = {
+            currentStadium: 0,
+            score: 0,
+            gems: 0,
+            timeLeft: 90,
+            isPlaying: false,
+            isPaused: false,
+            unlockedStadiums: [true, true, false, false, false, false, false, false, false, false],
+            stadiumScores: Array(10).fill(0),
+            marbleVelocity: new THREE.Vector3(),
+            marbleSpeed: 0
+        };
+
+        // Three.js setup
+        let scene, camera, renderer, composer;
+        let marble, marbleBody;
+        let obstacles = [];
+        let gems = [];
+        let platforms = [];
+        let clock = new THREE.Clock();
+        let arena = null;
+
+        // Controls
+        const keys = { w: false, a: false, s: false, d: false, space: false, shift: false };
+
+        // Vignette shader
+        const VignetteShader = {
+            uniforms: {
+                tDiffuse: { value: null },
+                intensity: { value: 0.4 },
+                smoothness: { value: 0.9 }
+            },
+            vertexShader: `
+                varying vec2 vUv;
+                void main() {
+                    vUv = uv;
+                    gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+                }
+            `,
+            fragmentShader: `
+                uniform sampler2D tDiffuse;
+                uniform float intensity;
+                uniform float smoothness;
+                varying vec2 vUv;
+                void main() {
+                    vec4 color = texture2D(tDiffuse, vUv);
+                    vec2 center = vUv - 0.5;
+                    float dist = length(center);
+                    float vignette = smoothstep(0.5, 0.5 * smoothness, dist);
+                    color.rgb = mix(color.rgb * 0.3, color.rgb, vignette);
+                    gl_FragColor = color;
+                }
+            `
+        };
+
+        // Initialize
+        function init() {
+            // Scene
+            scene = new THREE.Scene();
+
+            // Camera
+            camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 1000);
+            camera.position.set(0, 15, 25);
+            camera.lookAt(0, 0, 0);
+
+            // Renderer
+            renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+            renderer.shadowMap.enabled = true;
+            renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+            renderer.toneMapping = THREE.ACESFilmicToneMapping;
+            renderer.toneMappingExposure = 1.2;
+            document.getElementById('game-container').appendChild(renderer.domElement);
+
+            // Post-processing
+            composer = new EffectComposer(renderer);
+            composer.addPass(new RenderPass(scene, camera));
+            
+            const bloomPass = new UnrealBloomPass(
+                new THREE.Vector2(window.innerWidth, window.innerHeight),
+                0.8, 0.4, 0.6
+            );
+            composer.addPass(bloomPass);
+
+            const vignettePass = new ShaderPass(VignetteShader);
+            composer.addPass(vignettePass);
+
+            // Lighting
+            setupLighting();
+
+            // Create marble
+            createMarble();
+
+            // Create arena for first stadium
+            createArena(0);
+
+            // Event listeners
+            window.addEventListener('resize', onResize);
+            window.addEventListener('keydown', onKeyDown);
+            window.addEventListener('keyup', onKeyUp);
+
+            // UI buttons
+            document.getElementById('play-btn').addEventListener('click', () => startGame(0));
+            document.getElementById('stadiums-btn').addEventListener('click', showStadiumSelect);
+            document.getElementById('back-to-menu').addEventListener('click', showMainMenu);
+            document.getElementById('resume-btn').addEventListener('click', resumeGame);
+            document.getElementById('restart-btn').addEventListener('click', () => restartGame());
+            document.getElementById('quit-btn').addEventListener('click', quitToMenu);
+            document.getElementById('results-menu-btn').addEventListener('click', quitToMenu);
+            document.getElementById('results-next-btn').addEventListener('click', nextStadium);
+
+            // Generate stadium grid
+            generateStadiumGrid();
+
+            // Hide loading
+            setTimeout(() => {
+                document.getElementById('loading').classList.add('hidden');
+            }, 1000);
+
+            // Start animation loop
+            animate();
+        }
+
+        function setupLighting() {
+            // Ambient light
+            const ambient = new THREE.AmbientLight(0xffffff, 0.3);
+            scene.add(ambient);
+
+            // Main directional light
+            const dirLight = new THREE.DirectionalLight(0xffffff, 1);
+            dirLight.position.set(10, 20, 10);
+            dirLight.castShadow = true;
+            dirLight.shadow.mapSize.width = 2048;
+            dirLight.shadow.mapSize.height = 2048;
+            dirLight.shadow.camera.near = 0.5;
+            dirLight.shadow.camera.far = 50;
+            dirLight.shadow.camera.left = -30;
+            dirLight.shadow.camera.right = 30;
+            dirLight.shadow.camera.top = 30;
+            dirLight.shadow.camera.bottom = -30;
+            scene.add(dirLight);
+
+            // Hemisphere light for better ambient
+            const hemiLight = new THREE.HemisphereLight(0x8888ff, 0x444422, 0.5);
+            scene.add(hemiLight);
+        }
+
+        function createMarble() {
+            // Marble geometry
+            const marbleGeo = new THREE.SphereGeometry(1, 64, 64);
+            
+            // Custom marble shader with SSS-like effect
+            const marbleMat = new THREE.ShaderMaterial({
+                uniforms: {
+                    time: { value: 0 },
+                    baseColor: { value: new THREE.Color(0x4488ff) },
+                    highlightColor: { value: new THREE.Color(0xffffff) },
+                    shadowColor: { value: new THREE.Color(0x002244) }
+                },
+                vertexShader: `
+                    varying vec3 vNormal;
+                    varying vec3 vViewPosition;
+                    varying vec2 vUv;
+                    
+                    void main() {
+                        vNormal = normalize(normalMatrix * normal);
+                        vUv = uv;
+                        vec4 mvPosition = modelViewMatrix * vec4(position, 1.0);
+                        vViewPosition = -mvPosition.xyz;
+                        gl_Position = projectionMatrix * mvPosition;
+                    }
+                `,
+                fragmentShader: `
+                    uniform float time;
+                    uniform vec3 baseColor;
+                    uniform vec3 highlightColor;
+                    uniform vec3 shadowColor;
+                    
+                    varying vec3 vNormal;
+                    varying vec3 vViewPosition;
+                    varying vec2 vUv;
+                    
+                    void main() {
+                        vec3 normal = normalize(vNormal);
+                        vec3 viewDir = normalize(vViewPosition);
+                        
+                        // Fresnel for rim lighting
+                        float fresnel = pow(1.0 - max(dot(normal, viewDir), 0.0), 3.0);
+                        
+                        // Fake subsurface scattering
+                        float sss = pow(max(dot(normal, vec3(0.0, 1.0, 0.0)), 0.0), 2.0) * 0.5;
+                        
+                        // Specular highlight
+                        vec3 lightDir = normalize(vec3(1.0, 2.0, 1.0));
+                        float spec = pow(max(dot(reflect(-lightDir, normal), viewDir), 0.0), 64.0);
+                        
+                        // Mix colors
+                        vec3 color = mix(shadowColor, baseColor, dot(normal, vec3(0.0, 1.0, 0.0)) * 0.5 + 0.5);
+                        color = mix(color, highlightColor, fresnel * 0.6);
+                        color += highlightColor * spec * 1.5;
+                        color += baseColor * sss;
+                        
+                        // Add subtle color variation
+                        float noise = sin(vUv.x * 20.0 + time) * cos(vUv.y * 20.0 + time) * 0.1;
+                        color += vec3(noise) * 0.5;
+                        
+                        gl_FragColor = vec4(color, 1.0);
+                    }
+                `
+            });
+
+            marble = new THREE.Mesh(marbleGeo, marbleMat);
+            marble.castShadow = true;
+            marble.position.y = 1.5;
+            scene.add(marble);
+
+            // Marble glow
+            const glowGeo = new THREE.SphereGeometry(1.3, 32, 32);
+            const glowMat = new THREE.MeshBasicMaterial({
+                color: 0x4488ff,
+                transparent: true,
+                opacity: 0.15
+            });
+            const glow = new THREE.Mesh(glowGeo, glowMat);
+            marble.add(glow);
+        }
+
+        function createArena(stadiumIndex) {
+            // Clear previous arena
+            if (arena) {
+                scene.remove(arena);
+                obstacles.forEach(obj => scene.remove(obj));
+                gems.forEach(obj => scene.remove(obj));
+                obstacles = [];
+                gems = [];
+            }
+
+            const stadium = STADIUMS[stadiumIndex];
+            arena = new THREE.Group();
+
+            // Update scene colors
+            scene.background = new THREE.Color(stadium.colors.fog);
+            scene.fog = new THREE.Fog(stadium.colors.fog, 30, 100);
+
+            // Create floor based on theme
+            const floor = createFloor(stadium);
+            arena.add(floor);
+
+            // Create platforms and obstacles
+            createObstacles(stadium);
+
+            // Create collectible gems
+            createGems(stadium);
+
+            // Create decorative elements
+            createDecorations(stadium);
+
+            scene.add(arena);
+
+            // Update lighting for stadium
+            updateLightingForStadium(stadium);
+        }
+
+        function createFloor(stadium) {
+            const size = 80;
+            const floorGeo = new THREE.PlaneGeometry(size, size, 100, 100);
+            
+            // Add some vertex displacement based on theme
+            const positions = floorGeo.attributes.position;
+            for (let i = 0; i < positions.count; i++) {
+                const x = positions.getX(i);
+                const z = positions.getY(i);
+                
+                // Create varied terrain
+                if (stadium.theme === 'synthwave') {
+                    positions.setZ(i, Math.sin(x * 0.3) * Math.cos(z * 0.3) * 0.5);
+                } else if (stadium.theme === 'ice') {
+                    positions.setZ(i, Math.sin(x * 0.2) * Math.cos(z * 0.2) * 0.3);
+                } else if (stadium.theme === 'forest') {
+                    positions.setZ(i, Math.sin(x * 0.5) * Math.cos(z * 0.5) * 1.0);
+                } else if (stadium.theme === 'space') {
+                    // Keep flat for space station
+                } else if (stadium.theme === 'lava') {
+                    positions.setZ(i, (Math.random() - 0.5) * 2);
+                } else if (stadium.theme === 'crystal') {
+                    positions.setZ(i, Math.sin(x * 0.4) * Math.cos(z * 0.4) * 2);
+                } else {
+                    positions.setZ(i, Math.sin(x * 0.2) * Math.cos(z * 0.2) * 0.8);
+                }
+            }
+            floorGeo.computeVertexNormals();
+
+            let floorMat;
+            
+            switch (stadium.theme) {
+                case 'synthwave':
+                    floorMat = new THREE.MeshStandardMaterial({
+                        color: 0x1a0a2e,
+                        metalness: 0.9,
+                        roughness: 0.2,
+                        envMapIntensity: 1.5
+                    });
+                    break;
+                case 'ice':
+                    floorMat = new THREE.MeshPhysicalMaterial({
+                        color: 0xaaddff,
+                        metalness: 0.1,
+                        roughness: 0.1,
+                        transmission: 0.6,
+                        thickness: 2,
+                        clearcoat: 1
+                    });
+                    break;
+                case 'lava':
+                    floorMat = new THREE.MeshStandardMaterial({
+                        color: 0x333333,
+                        metalness: 0.8,
+                        roughness: 0.4
+                    });
+                    break;
+                case 'space':
+                    floorMat = new THREE.MeshStandardMaterial({
+                        color: 0x222233,
+                        metalness: 0.95,
+                        roughness: 0.1
+                    });
+                    break;
+                case 'underwater':
+                    floorMat = new THREE.MeshPhysicalMaterial({
+                        color: 0x004466,
+                        metalness: 0.2,
+                        roughness: 0.3,
+                        transmission: 0.4
+                    });
+                    break;
+                case 'crystal':
+                    floorMat = new THREE.MeshPhysicalMaterial({
+                        color: 0x6666aa,
+                        metalness: 0.8,
+                        roughness: 0.1,
+                        iridescence: 1,
+                        iridescenceIOR: 1.5
+                    });
+                    break;
+                default:
+                    floorMat = new THREE.MeshStandardMaterial({
+                        color: 0x444444,
+                        metalness: 0.7,
+                        roughness: 0.3
+                    });
+            }
+
+            const floor = new THREE.Mesh(floorGeo, floorMat);
+            floor.rotation.x = -Math.PI / 2;
+            floor.receiveShadow = true;
+
+            return floor;
+        }
+
+        function createObstacles(stadium) {
+            // Create various obstacles based on theme
+            const obstacleCount = 15 + stadium.id * 2;
+
+            for (let i = 0; i < obstacleCount; i++) {
+                const x = (Math.random() - 0.5) * 60;
+                const z = (Math.random() - 0.5) * 60;
+                
+                let obstacle;
+                const type = Math.floor(Math.random() * 4);
+
+                switch (type) {
+                    case 0: // Pillar
+                        obstacle = createPillar(stadium);
+                        break;
+                    case 1: // Ramp
+                        obstacle = createRamp(stadium);
+                        break;
+                    case 2: // Barrier
+                        obstacle = createBarrier(stadium);
+                        break;
+                    default: // Floating platform
+                        obstacle = createPlatform(stadium);
+                }
+
+                obstacle.position.set(x, 0, z);
+                obstacle.userData.type = 'obstacle';
+                obstacles.push(obstacle);
+                arena.add(obstacle);
+            }
+
+            // Add themed decorations
+            createThemedObstacles(stadium);
+        }
+
+        function createPillar(stadium) {
+            const height = 2 + Math.random() * 4;
+            const geo = new THREE.CylinderGeometry(0.5, 0.7, height, 8);
+            const mat = new THREE.MeshStandardMaterial({
+                color: new THREE.Color(stadium.colors.primary),
+                metalness: 0.8,
+                roughness: 0.2,
+                emissive: new THREE.Color(stadium.colors.primary),
+                emissiveIntensity: 0.3
+            });
+            const pillar = new THREE.Mesh(geo, mat);
+            pillar.position.y = height / 2;
+            pillar.castShadow = true;
+            pillar.receiveShadow = true;
+            return pillar;
+        }
+
+        function createRamp(stadium) {
+            const geo = new THREE.BoxGeometry(4, 0.5, 6);
+            const mat = new THREE.MeshStandardMaterial({
+                color: new THREE.Color(stadium.colors.secondary),
+                metalness: 0.7,
+                roughness: 0.3
+            });
+            const ramp = new THREE.Mesh(geo, mat);
+            ramp.rotation.x = Math.random() * 0.3;
+            ramp.rotation.z = Math.random() * 0.3;
+            ramp.castShadow = true;
+            ramp.receiveShadow = true;
+            return ramp;
+        }
+
+        function createBarrier(stadium) {
+            const geo = new THREE.BoxGeometry(6, 2, 0.5);
+            const mat = new THREE.MeshStandardMaterial({
+                color: new THREE.Color(stadium.colors.primary),
+                metalness: 0.9,
+                roughness: 0.1,
+                emissive: new THREE.Color(stadium.colors.primary),
+                emissiveIntensity: 0.5
+            });
+            const barrier = new THREE.Mesh(geo, mat);
+            barrier.position.y = 1;
+            barrier.castShadow = true;
+            return barrier;
+        }
+
+        function createPlatform(stadium) {
+            const size = 2 + Math.random() * 3;
+            const geo = new THREE.BoxGeometry(size, 0.5, size);
+            const mat = new THREE.MeshStandardMaterial({
+                color: new THREE.Color(stadium.colors.secondary),
+                metalness: 0.6,
+                roughness: 0.4,
+                emissive: new THREE.Color(stadium.colors.secondary),
+                emissiveIntensity: 0.2
+            });
+            const platform = new THREE.Mesh(geo, mat);
+            platform.position.y = 2 + Math.random() * 3;
+            platform.castShadow = true;
+            platform.receiveShadow = true;
+            return platform;
+        }
+
+        function createThemedObstacles(stadium) {
+            switch (stadium.theme) {
+                case 'synthwave':
+                    // Neon pillars
+                    for (let i = 0; i < 8; i++) {
+                        const angle = (i / 8) * Math.PI * 2;
+                        const pillar = createPillar(stadium);
+                        pillar.position.set(Math.cos(angle) * 20, 0, Math.sin(angle) * 20);
+                        pillar.scale.y = 1.5;
+                        pillar.material.emissiveIntensity = 0.8;
+                        obstacles.push(pillar);
+                        arena.add(pillar);
+                    }
+                    break;
+                case 'lava':
+                    // Lava pools
+                    for (let i = 0; i < 5; i++) {
+                        const geo = new THREE.CircleGeometry(3, 32);
+                        const mat = new THREE.MeshBasicMaterial({
+                            color: 0xff4400,
+                            transparent: true,
+                            opacity: 0.8
+                        });
+                        const lava = new THREE.Mesh(geo, mat);
+                        lava.rotation.x = -Math.PI / 2;
+                        lava.position.set(
+                            (Math.random() - 0.5) * 50,
+                            0.1,
+                            (Math.random() - 0.5) * 50
+                        );
+                        lava.userData.type = 'hazard';
+                        obstacles.push(lava);
+                        arena.add(lava);
+                    }
+                    break;
+                case 'ice':
+                    // Ice crystals
+                    for (let i = 0; i < 10; i++) {
+                        const geo = new THREE.OctahedronGeometry(1 + Math.random(), 0);
+                        const mat = new THREE.MeshPhysicalMaterial({
+                            color: 0xaaeeff,
+                            metalness: 0.1,
+                            roughness: 0.1,
+                            transmission: 0.8,
+                            thickness: 2,
+                            clearcoat: 1
+                        });
+                        const crystal = new THREE.Mesh(geo, mat);
+                        crystal.position.set(
+                            (Math.random() - 0.5) * 60,
+                            0.5,
+                            (Math.random() - 0.5) * 60
+                        );
+                        crystal.rotation.set(Math.random(), Math.random(), Math.random());
+                        crystal.userData.type = 'obstacle';
+                        obstacles.push(crystal);
+                        arena.add(crystal);
+                    }
+                    break;
+                case 'space':
+                    // Asteroids
+                    for (let i = 0; i < 8; i++) {
+                        const geo = new THREE.IcosahedronGeometry(1 + Math.random() * 2, 1);
+                        const mat = new THREE.MeshStandardMaterial({
+                            color: 0x666677,
+                            metalness: 0.3,
+                            roughness: 0.8
+                        });
+                        const asteroid = new THREE.Mesh(geo, mat);
+                        asteroid.position.set(
+                            (Math.random() - 0.5) * 60,
+                            3 + Math.random() * 5,
+                            (Math.random() - 0.5) * 60
+                        );
+                        asteroid.userData.type = 'obstacle';
+                        obstacles.push(asteroid);
+                        arena.add(asteroid);
+                    }
+                    break;
+                case 'crystal':
+                    // Large crystals
+                    for (let i = 0; i < 6; i++) {
+                        const geo = new THREE.ConeGeometry(1, 4 + Math.random() * 4, 6);
+                        const mat = new THREE.MeshPhysicalMaterial({
+                            color: new THREE.Color().setHSL(Math.random(), 0.8, 0.5),
+                            metalness: 0.9,
+                            roughness: 0.1,
+                            iridescence: 1,
+                            clearcoat: 1
+                        });
+                        const crystal = new THREE.Mesh(geo, mat);
+                        crystal.position.set(
+                            (Math.random() - 0.5) * 50,
+                            0,
+                            (Math.random() - 0.5) * 50
+                        );
+                        crystal.userData.type = 'obstacle';
+                        obstacles.push(crystal);
+                        arena.add(crystal);
+                    }
+                    break;
+            }
+        }
+
+        function createGems(stadium) {
+            const gemCount = stadium.gems;
+
+            for (let i = 0; i < gemCount; i++) {
+                const gem = createGem(stadium);
+                gem.position.set(
+                    (Math.random() - 0.5) * 55,
+                    1.5 + Math.random() * 2,
+                    (Math.random() - 0.5) * 55
+                );
+                gem.userData.type = 'gem';
+                gem.userData.collected = false;
+                gems.push(gem);
+                arena.add(gem);
+            }
+        }
+
+        function createGem(stadium) {
+            const geo = new THREE.OctahedronGeometry(0.5, 0);
+            const mat = new THREE.MeshPhysicalMaterial({
+                color: new THREE.Color(stadium.colors.primary),
+                metalness: 0.5,
+                roughness: 0.2,
+                emissive: new THREE.Color(stadium.colors.primary),
+                emissiveIntensity: 0.5,
+                transmission: 0.3,
+                thickness: 1
+            });
+            const gem = new THREE.Mesh(geo, mat);
+            gem.castShadow = true;
+            return gem;
+        }
+
+        function createDecorations(stadium) {
+            // Add themed skybox/environment
+            switch (stadium.theme) {
+                case 'synthwave':
+                    addSynthwaveDecor();
+                    break;
+                case 'space':
+                    addSpaceDecor();
+                    break;
+                case 'underwater':
+                    addUnderwaterDecor();
+                    break;
+                case 'forest':
+                    addForestDecor();
+                    break;
+            }
+        }
+
+        function addSynthwaveDecor() {
+            // Add grid floor lines
+            const gridHelper = new THREE.GridHelper(80, 40, 0xff00ff, 0x00ffff);
+            gridHelper.position.y = 0.01;
+            gridHelper.material.opacity = 0.3;
+            gridHelper.material.transparent = true;
+            arena.add(gridHelper);
+
+            // Add neon rings
+            for (let i = 0; i < 3; i++) {
+                const ringGeo = new THREE.TorusGeometry(15 + i * 10, 0.1, 8, 64);
+                const ringMat = new THREE.MeshBasicMaterial({
+                    color: i % 2 === 0 ? 0xff00ff : 0x00ffff,
+                    transparent: true,
+                    opacity: 0.5
+                });
+                const ring = new THREE.Mesh(ringGeo, ringMat);
+                ring.rotation.x = Math.PI / 2;
+                ring.position.y = 0.05;
+                arena.add(ring);
+            }
+        }
+
+        function addSpaceDecor() {
+            // Add stars
+            const starGeo = new THREE.BufferGeometry();
+            const starCount = 1000;
+            const positions = new Float32Array(starCount * 3);
+            
+            for (let i = 0; i < starCount; i++) {
+                const radius = 100 + Math.random() * 100;
+                const theta = Math.random() * Math.PI * 2;
+                const phi = Math.random() * Math.PI;
+                
+                positions[i * 3] = radius * Math.sin(phi) * Math.cos(theta);
+                positions[i * 3 + 1] = radius * Math.cos(phi);
+                positions[i * 3 + 2] = radius * Math.sin(phi) * Math.sin(theta);
+            }
+            
+            starGeo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+            const starMat = new THREE.PointsMaterial({ color: 0xffffff, size: 0.5 });
+            const stars = new THREE.Points(starGeo, starMat);
+            scene.add(stars);
+        }
+
+        function addUnderwaterDecor() {
+            // Add floating particles (bubbles)
+            for (let i = 0; i < 50; i++) {
+                const bubble = new THREE.Mesh(
+                    new THREE.SphereGeometry(0.1 + Math.random() * 0.2, 8, 8),
+                    new THREE.MeshBasicMaterial({
+                        color: 0x88ccff,
+                        transparent: true,
+                        opacity: 0.3
+                    })
+                );
+                bubble.position.set(
+                    (Math.random() - 0.5) * 60,
+                    Math.random() * 20,
+                    (Math.random() - 0.5) * 60
+                );
+                bubble.userData.floatSpeed = 0.5 + Math.random();
+                bubble.userData.floatOffset = Math.random() * Math.PI * 2;
+                arena.add(bubble);
+            }
+        }
+
+        function addForestDecor() {
+            // Add stylized trees
+            for (let i = 0; i < 12; i++) {
+                const tree = createTree();
+                const angle = (i / 12) * Math.PI * 2;
+                tree.position.set(Math.cos(angle) * 30, 0, Math.sin(angle) * 30);
+                arena.add(tree);
+            }
+        }
+
+        function createTree() {
+            const tree = new THREE.Group();
+            
+            // Trunk
+            const trunk = new THREE.Mesh(
+                new THREE.CylinderGeometry(0.3, 0.5, 4, 8),
+                new THREE.MeshStandardMaterial({ color: 0x4a3520 })
+            );
+            trunk.position.y = 2;
+            trunk.castShadow = true;
+            tree.add(trunk);
+            
+            // Foliage
+            const foliage = new THREE.Mesh(
+                new THREE.SphereGeometry(2, 8, 8),
+                new THREE.MeshStandardMaterial({
+                    color: 0x228B22,
+                    emissive: 0x003300,
+                    emissiveIntensity: 0.2
+                })
+            );
+            foliage.position.y = 5;
+            foliage.castShadow = true;
+            tree.add(foliage);
+            
+            return tree;
+        }
+
+        function updateLightingForStadium(stadium) {
+            scene.children.forEach(child => {
+                if (child instanceof THREE.DirectionalLight) {
+                    child.color = new THREE.Color(stadium.colors.primary);
+                }
+                if (child instanceof THREE.HemisphereLight) {
+                    child.color = new THREE.Color(stadium.colors.primary);
+                    child.groundColor = new THREE.Color(stadium.colors.secondary);
+                }
+            });
+        }
+
+        function updateMarbleMaterial(stadium) {
+            if (marble && marble.material.uniforms) {
+                const color = new THREE.Color(stadium.colors.primary);
+                marble.material.uniforms.baseColor.value = color;
+                
+                // Update glow
+                if (marble.children[0]) {
+                    marble.children[0].material.color = color;
+                }
+            }
+        }
+
+        function generateStadiumGrid() {
+            const grid = document.getElementById('stadium-grid');
+            grid.innerHTML = '';
+
+            STADIUMS.forEach((stadium, index) => {
+                const card = document.createElement('div');
+                card.className = 'stadium-card' + (gameState.unlockedStadiums[index] ? '' : ' locked');
+                
+                // Create gradient preview
+                const gradient = stadium.bgGradient.join(', ');
+                card.innerHTML = `
+                    <div class="stadium-preview" style="background: linear-gradient(${gradient})"></div>
+                    <div class="stadium-info">
+                        <div class="stadium-name-text">${stadium.name}</div>
+                        <div class="stadium-stars">
+                            ${[0, 1, 2].map(i => `<div class="star ${gameState.stadiumScores[index] >= (i + 1) * 1000 ? 'earned' : ''}"></div>`).join('')}
+                        </div>
+                    </div>
+                    ${!gameState.unlockedStadiums[index] ? '<div class="lock-icon">&#128274;</div>' : ''}
+                `;
+
+                if (gameState.unlockedStadiums[index]) {
+                    card.addEventListener('click', () => startGame(index));
+                }
+
+                grid.appendChild(card);
+            });
+        }
+
+        function startGame(stadiumIndex) {
+            gameState.currentStadium = stadiumIndex;
+            gameState.score = 0;
+            gameState.gems = 0;
+            gameState.timeLeft = STADIUMS[stadiumIndex].time;
+            gameState.isPlaying = true;
+            gameState.isPaused = false;
+
+            // Reset marble position
+            marble.position.set(0, 1.5, 0);
+            gameState.marbleVelocity.set(0, 0, 0);
+
+            // Create arena for selected stadium
+            createArena(stadiumIndex);
+            updateMarbleMaterial(STADIUMS[stadiumIndex]);
+
+            // Update UI
+            updateHUD();
+            
+            // Show stadium name
+            const stadiumNameEl = document.getElementById('stadium-name');
+            stadiumNameEl.textContent = STADIUMS[stadiumIndex].name;
+            stadiumNameEl.style.color = STADIUMS[stadiumIndex].colors.primary;
+            stadiumNameEl.classList.add('visible');
+            setTimeout(() => stadiumNameEl.classList.remove('visible'), 3000);
+
+            // Hide menus, show HUD
+            document.getElementById('main-menu').classList.add('hidden');
+            document.getElementById('stadium-select').classList.remove('visible');
+            document.getElementById('hud').classList.add('visible');
+            document.getElementById('controls-hint').classList.add('visible');
+            document.getElementById('results-screen').classList.remove('visible');
+
+            // Start timer
+            startTimer();
+        }
+
+        function startTimer() {
+            const timerInterval = setInterval(() => {
+                if (!gameState.isPlaying || gameState.isPaused) return;
+                
+                gameState.timeLeft--;
+                updateHUD();
+
+                if (gameState.timeLeft <= 0) {
+                    clearInterval(timerInterval);
+                    endGame();
+                }
+            }, 1000);
+        }
+
+        function updateHUD() {
+            document.getElementById('score').textContent = gameState.score;
+            document.getElementById('gem-count').textContent = gameState.gems;
+            
+            const timerEl = document.getElementById('timer');
+            timerEl.textContent = Math.max(0, gameState.timeLeft);
+            timerEl.classList.toggle('warning', gameState.timeLeft <= 10);
+
+            // Update speed bar
+            const speedPercent = Math.min(100, gameState.marbleSpeed * 10);
+            document.getElementById('speed-fill').style.width = speedPercent + '%';
+        }
+
+        function endGame() {
+            gameState.isPlaying = false;
+            
+            // Calculate stars
+            const stadium = STADIUMS[gameState.currentStadium];
+            const timeBonus = Math.max(0, (stadium.time - (stadium.time - gameState.timeLeft)) * 10);
+            const totalScore = gameState.score + timeBonus;
+            const stars = totalScore >= 3000 ? 3 : totalScore >= 1500 ? 2 : 1;
+
+            // Update stadium progress
+            if (totalScore > gameState.stadiumScores[gameState.currentStadium]) {
+                gameState.stadiumScores[gameState.currentStadium] = totalScore;
+            }
+
+            // Unlock next stadium
+            if (gameState.currentStadium < 9 && stars >= 1) {
+                gameState.unlockedStadiums[gameState.currentStadium + 1] = true;
+            }
+
+            // Show results
+            document.getElementById('results-gems').textContent = gameState.gems;
+            document.getElementById('results-time').textContent = timeBonus;
+            document.getElementById('results-total').textContent = totalScore;
+
+            const starsEl = document.getElementById('results-stars');
+            const starEls = starsEl.querySelectorAll('.results-star');
+            starEls.forEach((el, i) => {
+                el.classList.toggle('earned', i < stars);
+            });
+
+            document.getElementById('hud').classList.remove('visible');
+            document.getElementById('controls-hint').classList.remove('visible');
+            document.getElementById('results-screen').classList.add('visible');
+
+            generateStadiumGrid();
+        }
+
+        function nextStadium() {
+            if (gameState.currentStadium < 9) {
+                startGame(gameState.currentStadium + 1);
+            } else {
+                quitToMenu();
+            }
+        }
+
+        function pauseGame() {
+            if (!gameState.isPlaying) return;
+            gameState.isPaused = true;
+            document.getElementById('pause-menu').classList.add('visible');
+        }
+
+        function resumeGame() {
+            gameState.isPaused = false;
+            document.getElementById('pause-menu').classList.remove('visible');
+        }
+
+        function restartGame() {
+            document.getElementById('pause-menu').classList.remove('visible');
+            startGame(gameState.currentStadium);
+        }
+
+        function quitToMenu() {
+            gameState.isPlaying = false;
+            gameState.isPaused = false;
+            document.getElementById('pause-menu').classList.remove('visible');
+            document.getElementById('results-screen').classList.remove('visible');
+            document.getElementById('hud').classList.remove('visible');
+            document.getElementById('controls-hint').classList.remove('visible');
+            document.getElementById('main-menu').classList.remove('hidden');
+            generateStadiumGrid();
+        }
+
+        function showStadiumSelect() {
+            document.getElementById('main-menu').classList.add('hidden');
+            document.getElementById('stadium-select').classList.add('visible');
+        }
+
+        function showMainMenu() {
+            document.getElementById('stadium-select').classList.remove('visible');
+            document.getElementById('main-menu').classList.remove('hidden');
+        }
+
+        function onKeyDown(e) {
+            switch (e.key.toLowerCase()) {
+                case 'w': case 'arrowup': keys.w = true; break;
+                case 'a': case 'arrowleft': keys.a = true; break;
+                case 's': case 'arrowdown': keys.s = true; break;
+                case 'd': case 'arrowright': keys.d = true; break;
+                case ' ': keys.space = true; e.preventDefault(); break;
+                case 'shift': keys.shift = true; break;
+                case 'escape': 
+                    if (gameState.isPlaying) {
+                        if (gameState.isPaused) resumeGame();
+                        else pauseGame();
+                    }
+                    break;
+            }
+        }
+
+        function onKeyUp(e) {
+            switch (e.key.toLowerCase()) {
+                case 'w': case 'arrowup': keys.w = false; break;
+                case 'a': case 'arrowleft': keys.a = false; break;
+                case 's': case 'arrowdown': keys.s = false; break;
+                case 'd': case 'arrowright': keys.d = false; break;
+                case ' ': keys.space = false; break;
+                case 'shift': keys.shift = false; break;
+            }
+        }
+
+        function onResize() {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            composer.setSize(window.innerWidth, window.innerHeight);
+        }
+
+        function animate() {
+            requestAnimationFrame(animate);
+
+            const delta = clock.getDelta();
+            const time = clock.getElapsedTime();
+
+            // Update marble shader
+            if (marble && marble.material.uniforms) {
+                marble.material.uniforms.time.value = time;
+            }
+
+            // Animate gems
+            gems.forEach((gem, i) => {
+                gem.rotation.y = time * 2 + i;
+                gem.position.y += Math.sin(time * 3 + i) * 0.01;
+            });
+
+            // Animate obstacles (floating, rotating, etc.)
+            obstacles.forEach((obs, i) => {
+                if (obs.userData.type === 'hazard' || obs.userData.type === 'obstacle') {
+                    // Subtle floating animation
+                    obs.position.y += Math.sin(time + i) * 0.005;
+                }
+            });
+
+            if (gameState.isPlaying && !gameState.isPaused) {
+                // Physics update
+                updatePhysics(delta, time);
+                
+                // Check collisions
+                checkGemCollisions();
+            }
+
+            // Update camera
+            updateCamera(delta);
+
+            // Render
+            composer.render();
+        }
+
+        function updatePhysics(delta, time) {
+            const acceleration = 50;
+            const maxSpeed = 30;
+            const friction = 0.98;
+            const timeScale = keys.shift ? 0.3 : 1;
+            const adjustedDelta = delta * timeScale;
+
+            // Get movement direction
+            let moveDir = new THREE.Vector3(0, 0, 0);
+            if (keys.w) moveDir.z -= 1;
+            if (keys.s) moveDir.z += 1;
+            if (keys.a) moveDir.x -= 1;
+            if (keys.d) moveDir.x += 1;
+
+            if (moveDir.length() > 0) {
+                moveDir.normalize();
+                
+                // Apply acceleration
+                const boost = keys.space ? 1.5 : 1;
+                gameState.marbleVelocity.x += moveDir.x * acceleration * boost * adjustedDelta;
+                gameState.marbleVelocity.z += moveDir.z * acceleration * boost * adjustedDelta;
+            }
+
+            // Apply friction
+            gameState.marbleVelocity.multiplyScalar(friction);
+
+            // Limit speed
+            gameState.marbleSpeed = gameState.marbleVelocity.length();
+            if (gameState.marbleSpeed > maxSpeed) {
+                gameState.marbleVelocity.multiplyScalar(maxSpeed / gameState.marbleSpeed);
+            }
+
+            // Update position
+            marble.position.x += gameState.marbleVelocity.x * adjustedDelta;
+            marble.position.z += gameState.marbleVelocity.z * adjustedDelta;
+
+            // Keep within bounds
+            const bound = 38;
+            marble.position.x = Math.max(-bound, Math.min(bound, marble.position.x));
+            marble.position.z = Math.max(-bound, Math.min(bound, marble.position.z));
+
+            // Keep above ground
+            marble.position.y = 1.5;
+
+            // Rolling rotation
+            if (gameState.marbleSpeed > 0.1) {
+                const rotationAxis = new THREE.Vector3(
+                    gameState.marbleVelocity.z,
+                    0,
+                    -gameState.marbleVelocity.x
+                ).normalize();
+                const rotationAngle = gameState.marbleSpeed * adjustedDelta * 0.5;
+                marble.rotateOnWorldAxis(rotationAxis, rotationAngle);
+            }
+
+            // Wall collisions
+            obstacles.forEach(obs => {
+                if (obs.userData.type === 'obstacle') {
+                    const dx = marble.position.x - obs.position.x;
+                    const dz = marble.position.z - obs.position.z;
+                    const dist = Math.sqrt(dx * dx + dz * dz);
+                    const minDist = 2;
+                    
+                    if (dist < minDist) {
+                        // Bounce off
+                        const pushDir = new THREE.Vector3(dx, 0, dz).normalize();
+                        marble.position.x = obs.position.x + pushDir.x * minDist;
+                        marble.position.z = obs.position.z + pushDir.z * minDist;
+                        
+                        // Reflect velocity
+                        const dot = gameState.marbleVelocity.dot(pushDir);
+                        gameState.marbleVelocity.sub(pushDir.multiplyScalar(2 * dot));
+                        gameState.marbleVelocity.multiplyScalar(0.5);
+                    }
+                }
+            });
+
+            updateHUD();
+        }
+
+        function checkGemCollisions() {
+            gems.forEach((gem, index) => {
+                if (gem.userData.collected) return;
+
+                const dx = marble.position.x - gem.position.x;
+                const dy = marble.position.y - gem.position.y;
+                const dz = marble.position.z - gem.position.z;
+                const dist = Math.sqrt(dx * dx + dy * dy + dz * dz);
+
+                if (dist < 2) {
+                    gem.userData.collected = true;
+                    gem.visible = false;
+                    gameState.gems++;
+                    gameState.score += 100;
+
+                    // Particle effect
+                    createCollectEffect(gem.position.clone());
+                }
+            });
+        }
+
+        function createCollectEffect(position) {
+            const particleCount = 20;
+            const particles = new THREE.Group();
+            
+            for (let i = 0; i < particleCount; i++) {
+                const particle = new THREE.Mesh(
+                    new THREE.SphereGeometry(0.1, 8, 8),
+                    new THREE.MeshBasicMaterial({
+                        color: STADIUMS[gameState.currentStadium].colors.primary,
+                        transparent: true,
+                        opacity: 1
+                    })
+                );
+                particle.position.copy(position);
+                particle.userData.velocity = new THREE.Vector3(
+                    (Math.random() - 0.5) * 10,
+                    Math.random() * 5,
+                    (Math.random() - 0.5) * 10
+                );
+                particles.add(particle);
+            }
+
+            scene.add(particles);
+
+            // Animate particles
+            let life = 0;
+            const animateParticles = () => {
+                life += 0.05;
+                if (life >= 1) {
+                    scene.remove(particles);
+                    return;
+                }
+
+                particles.children.forEach(p => {
+                    p.position.add(p.userData.velocity.clone().multiplyScalar(0.05));
+                    p.userData.velocity.y -= 0.2;
+                    p.material.opacity = 1 - life;
+                    p.scale.setScalar(1 - life * 0.5);
+                });
+
+                requestAnimationFrame(animateParticles);
+            };
+            animateParticles();
+        }
+
+        function updateCamera(delta) {
+            // Smooth follow camera
+            const targetX = marble.position.x * 0.5;
+            const targetZ = marble.position.z * 0.5 + 25;
+            const targetY = 15;
+
+            camera.position.x += (targetX - camera.position.x) * 3 * delta;
+            camera.position.y += (targetY - camera.position.y) * 3 * delta;
+            camera.position.z += (targetZ - camera.position.z) * 3 * delta;
+
+            camera.lookAt(marble.position.x * 0.3, 0, marble.position.z * 0.3);
+        }
+
+        // Initialize on load
+        init();
+    </script>
+</body>
+</html>
