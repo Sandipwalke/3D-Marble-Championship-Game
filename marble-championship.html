@@ -561,6 +561,7 @@
         </div>
 
         <div id="camera-controls">
+            <button class="camera-btn" data-cam="auto" title="Auto Camera">🎬</button>
             <button class="camera-btn active" data-cam="orbit" title="Orbit View">🔄</button>
             <button class="camera-btn" data-cam="birdseye" title="Bird's Eye">🦅</button>
             <button class="camera-btn" data-cam="sideline" title="Sideline">📐</button>
@@ -667,6 +668,12 @@
             closeup: { pos: new THREE.Vector3(30, 15, 40), target: new THREE.Vector3(0, 0, 0) },
             corner: { pos: new THREE.Vector3(60, 35, 60), target: new THREE.Vector3(0, 0, 0) }
         };
+        // Auto camera sequence (cycling through views for live broadcast feel)
+        const autoCameraSequence = ['orbit', 'birdseye', 'closeup', 'sideline', 'corner', 'birdseye', 'closeup', 'orbit'];
+        let autoCameraIndex = 0;
+        let autoCameraInterval = null;
+        let autoCameraTimer = 0;
+        const AUTO_CAMERA_SWITCH_TIME = 5; // seconds per camera
         let cameraTransitioning = false;
         let cameraAngle = 0;
         let cameraTargetPos = new THREE.Vector3(0, 60, 90);
@@ -825,19 +832,73 @@
         }
 
         function switchCamera(mode) {
+            // Stop auto camera if manually switching
+            if (mode !== 'auto' && autoCameraInterval) {
+                stopAutoCamera();
+            }
+            
             currentCameraMode = mode;
             
             document.querySelectorAll('.camera-btn').forEach(btn => {
                 btn.classList.toggle('active', btn.dataset.cam === mode);
             });
             
-            const settings = cameraSettings[mode];
-            cameraTargetPos.copy(settings.pos);
-            cameraLookTarget.copy(settings.target);
+            if (mode === 'auto') {
+                // Start auto camera sequence
+                startAutoCamera();
+            } else {
+                const settings = cameraSettings[mode];
+                if (settings) {
+                    cameraTargetPos.copy(settings.pos);
+                    cameraLookTarget.copy(settings.target);
+                }
+            }
+        }
+        
+        function startAutoCamera() {
+            if (autoCameraInterval) return;
+            autoCameraTimer = 0;
+            autoCameraIndex = 0;
+            nextAutoCamera();
+            autoCameraInterval = setInterval(() => {
+                autoCameraTimer++;
+                if (autoCameraTimer >= AUTO_CAMERA_SWITCH_TIME) {
+                    autoCameraTimer = 0;
+                    nextAutoCamera();
+                }
+            }, 1000);
+        }
+        
+        function stopAutoCamera() {
+            if (autoCameraInterval) {
+                clearInterval(autoCameraInterval);
+                autoCameraInterval = null;
+            }
+        }
+        
+        function nextAutoCamera() {
+            const nextMode = autoCameraSequence[autoCameraIndex];
+            const settings = cameraSettings[nextMode];
+            if (settings) {
+                // Add some variation for dynamic feel
+                const variation = (Math.random() - 0.5) * 20;
+                cameraTargetPos.set(
+                    settings.pos.x + (nextMode === 'orbit' ? 0 : variation),
+                    settings.pos.y,
+                    settings.pos.z + (nextMode === 'orbit' ? 0 : variation * 0.5)
+                );
+                cameraLookTarget.copy(settings.target);
+            }
+            autoCameraIndex = (autoCameraIndex + 1) % autoCameraSequence.length;
         }
 
         function updateCamera(dt) {
-            if (currentCameraMode === 'orbit' && !cameraTransitioning) {
+            if (currentCameraMode === 'auto') {
+                // In auto mode, smoothly transition to the target position
+                camera.position.lerp(cameraTargetPos, dt * 1.5);
+                camera.lookAt(cameraLookTarget);
+            } else if (currentCameraMode === 'orbit') {
+                // Orbit mode: dynamic rotating camera
                 cameraAngle += dt * 0.15;
                 const radius = 90 + Math.sin(cameraAngle * 0.3) * 15;
                 const height = 50 + Math.sin(cameraAngle * 0.2) * 8;
@@ -846,10 +907,10 @@
                 camera.position.y = height;
                 cameraLookTarget.set(0, 0, 0);
             } else {
-                // Smooth transition to target position
+                // Smooth transition to target position for other modes
                 camera.position.lerp(cameraTargetPos, dt * 2);
+                camera.lookAt(cameraLookTarget);
             }
-            camera.lookAt(cameraLookTarget);
         }
 
         // Leaderboard and Schedule Functions
@@ -1292,6 +1353,9 @@
             gameState.phase = 'group';
             gameState.currentMatch = 0;
             gameState.matchHistory = [];
+            
+            // Start auto camera for live broadcast experience
+            switchCamera('auto');
 
             // Reset
             TEAMS.forEach(t => {
@@ -1571,6 +1635,7 @@
         }
 
         function restartGame() {
+            stopAutoCamera();
             document.getElementById('final-results').classList.remove('visible');
             document.getElementById('game-ui').style.display = 'none';
             document.getElementById('main-menu').classList.remove('hidden');

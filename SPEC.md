@@ -162,13 +162,16 @@ Each stadium has a unique dominant color scheme:
 
 ### Camera Controls
 - Floating button panel at bottom-right
-- 5 switchable camera presets:
-  - 🔄 Orbit View (default, rotating)
+- **6 switchable camera presets:**
+  - 🎬 Auto Camera (live broadcast mode - automatically cycles through views every 5 seconds)
+  - 🔄 Orbit View (dynamic rotating)
   - 🦅 Bird's Eye (top-down)
   - 📐 Sideline (side view)
   - 🎯 Close-up (action view)
   - 📷 Corner (diagonal view)
+- **Auto Camera Mode:** Automatically switches between camera angles for a live sports broadcast experience
 - Smooth lerp transitions between cameras
+- Auto camera starts automatically when championship begins
 
 ### Commentary System
 - **Pre-Match Commentary:**
