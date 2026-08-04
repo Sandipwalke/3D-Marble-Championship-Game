@@ -2659,6 +2659,7 @@
             const JUMP_POWER = 15;
             const GRAVITY = 32;
             const BOUND = 55;
+            const MARBLE_RADIUS = 1.2;
             
             // Get uncollected gems
             const uncollected = [];
@@ -2713,23 +2714,49 @@
                     let moveX = dx / dist;
                     let moveZ = dz / dist;
                     
-                    // Check for nearby obstacles and steer away
+                    // Check for nearby obstacles and handle collisions
                     if (obstaclesGroup) {
                         obstaclesGroup.children.forEach(obs => {
-                            const ox = obs.position.x - marble.mesh.position.x;
-                            const oz = obs.position.z - marble.mesh.position.z;
+                            const ox = marble.mesh.position.x - obs.position.x;
+                            const oz = marble.mesh.position.z - obs.position.z;
                             const obstacleDist = Math.sqrt(ox*ox + oz*oz);
                             
-                            if (obstacleDist < 15 && obstacleDist > 0) {
-                                // Push away from obstacle
-                                const pushStrength = (15 - obstacleDist) / 15 * 0.6;
+                            // Get obstacle radius based on its size
+                            const obsRadius = obs.geometry.parameters?.radiusTop || 
+                                           obs.geometry.parameters?.radius ||
+                                           obs.geometry.parameters?.width ? 
+                                           (obs.geometry.parameters.width || 5) / 2 : 3;
+                            
+                            const minDist = MARBLE_RADIUS + obsRadius;
+                            
+                            // Hard collision - push marble out of obstacle
+                            if (obstacleDist < minDist && obstacleDist > 0) {
+                                // Calculate push direction (away from obstacle)
+                                const pushX = ox / obstacleDist;
+                                const pushZ = oz / obstacleDist;
+                                
+                                // Push marble out of collision
+                                marble.mesh.position.x = obs.position.x + pushX * (minDist + 0.1);
+                                marble.mesh.position.z = obs.position.z + pushZ * (minDist + 0.1);
+                                
+                                // Bounce effect - reverse some momentum perpendicular to obstacle
+                                const dotProduct = moveX * pushX + moveZ * pushZ;
+                                if (dotProduct < 0) {
+                                    moveX -= 2 * dotProduct * pushX;
+                                    moveZ -= 2 * dotProduct * pushZ;
+                                }
+                            }
+                            
+                            // Soft avoidance for nearby obstacles
+                            if (obstacleDist < 15 && obstacleDist > minDist) {
+                                const pushStrength = (15 - obstacleDist) / 15 * 0.5;
                                 moveX -= (ox / obstacleDist) * pushStrength;
                                 moveZ -= (oz / obstacleDist) * pushStrength;
                             }
                         });
                     }
                     
-                    // Re-normalize after obstacle avoidance
+                    // Re-normalize after collision handling
                     const moveDist = Math.sqrt(moveX*moveX + moveZ*moveZ);
                     if (moveDist > 0) {
                         moveX /= moveDist;
@@ -2764,8 +2791,7 @@
                 marble.mesh.position.z += Math.sin(angle) * SPEED * 0.3 * dt;
             }
             
-            // Keep in bounds with soft bounce
-            const boundBuffer = 5;
+            // Keep in bounds
             if (marble.mesh.position.x > BOUND) marble.mesh.position.x = BOUND;
             if (marble.mesh.position.x < -BOUND) marble.mesh.position.x = -BOUND;
             if (marble.mesh.position.z > BOUND) marble.mesh.position.z = BOUND;
