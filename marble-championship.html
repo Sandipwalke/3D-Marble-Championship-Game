@@ -2126,90 +2126,140 @@
         }
 
         function updateAI(marble, dt) {
-            marble.aiTimer -= dt;
+            // Initialize physics properties
+            if (!marble.velocity) marble.velocity = new THREE.Vector3(0, 0, 0);
+            if (!marble.isJumping) marble.isJumping = false;
+            if (!marble.jumpVelocity) marble.jumpVelocity = 0;
+            if (!marble.wanderTime) marble.wanderTime = 0;
+            if (!marble.targetGem) marble.targetGem = null;
             
-            // Initialize jump physics if not set
-            marble.velocity = marble.velocity || new THREE.Vector3(0, 0, 0);
-            marble.isJumping = marble.isJumping || false;
-            marble.jumpVelocity = marble.jumpVelocity || 0;
+            const MARBLE_SPEED = 40;
+            const JUMP_POWER = 12;
+            const GRAVITY = 30;
+            const ARENA_BOUND = 65;
             
-            // Find uncollected gems
-            let nearest = null, nearestDist = Infinity;
-            if (gemsGroup && gemsGroup.children.length > 0) {
+            // Always have some forward momentum to prevent stopping
+            const MIN_SPEED = 15;
+            
+            // Find target gem
+            let targetGem = null;
+            let minDist = Infinity;
+            const uncollectedGems = [];
+            
+            if (gemsGroup) {
                 gemsGroup.children.forEach(g => {
                     if (!g.userData.collected) {
-                        const d = marble.mesh.position.distanceTo(g.position);
-                        if (d < nearestDist) { nearestDist = d; nearest = g; }
+                        uncollectedGems.push(g);
                     }
                 });
             }
             
-            // Update target or wander
-            if (!marble.aiTarget || marble.aiTimer <= 0 || nearest !== marble.aiTarget) {
-                marble.aiTarget = nearest;
-                marble.aiTimer = 0.2 + Math.random() * 0.2;
-            }
+            // Pick nearest uncollected gem
+            uncollectedGems.forEach(g => {
+                const dist = marble.mesh.position.distanceTo(g.position);
+                if (dist < minDist) {
+                    minDist = dist;
+                    targetGem = g;
+                }
+            });
             
-            // Apply movement
-            if (marble.aiTarget) {
-                // Move toward target gem
-                const targetPos = marble.aiTarget.position;
-                const dir = targetPos.clone().sub(marble.mesh.position).normalize();
+            marble.targetGem = targetGem;
+            
+            // Calculate movement direction
+            let moveX = 0, moveZ = 0;
+            
+            if (targetGem) {
+                // Move toward target
+                const dx = targetGem.position.x - marble.mesh.position.x;
+                const dz = targetGem.position.z - marble.mesh.position.z;
+                const dist = Math.sqrt(dx * dx + dz * dz);
+                if (dist > 0.1) {
+                    moveX = dx / dist;
+                    moveZ = dz / dist;
+                }
                 
-                // Add slight randomness to movement
-                dir.x += (Math.random() - 0.5) * 0.3;
-                dir.z += (Math.random() - 0.5) * 0.3;
-                dir.normalize();
+                // Add slight wobble for natural movement
+                moveX += (Math.random() - 0.5) * 0.2;
+                moveZ += (Math.random() - 0.5) * 0.2;
                 
-                // Accelerate toward target
-                const accel = 65 + Math.random() * 25;
-                marble.velocity.x += dir.x * accel * dt;
-                marble.velocity.z += dir.z * accel * dt;
-                
-                // Jump logic - if gem is elevated and we're close, jump!
-                const targetY = marble.aiTarget.position.y;
-                const heightDiff = targetY - marble.mesh.position.y;
-                if (heightDiff > 1 && !marble.isJumping && marble.mesh.position.y < 3) {
-                    // Start jump if target is higher and we're near it horizontally
-                    const horizontalDist = new THREE.Vector2(
-                        marble.aiTarget.position.x - marble.mesh.position.x,
-                        marble.aiTarget.position.z - marble.mesh.position.z
-                    ).length();
-                    if (horizontalDist < 15) {
-                        marble.isJumping = true;
-                        marble.jumpVelocity = 8 + Math.random() * 4; // Jump power
-                    }
+                // Jump if gem is above us
+                const heightDiff = targetGem.position.y - marble.mesh.position.y;
+                if (heightDiff > 2 && !marble.isJumping && dist < 20) {
+                    marble.isJumping = true;
+                    marble.jumpVelocity = JUMP_POWER;
                 }
             } else {
-                // Wander when no gems available
-                marble.aiWanderTimer = marble.aiWanderTimer || 0;
-                marble.aiWanderTimer -= dt;
-                if (marble.aiWanderTimer <= 0) {
-                    marble.wanderDir = new THREE.Vector3(
-                        (Math.random() - 0.5) * 2,
-                        0,
-                        (Math.random() - 0.5) * 2
-                    ).normalize();
-                    marble.aiWanderTimer = 1 + Math.random();
+                // Wander randomly
+                marble.wanderTime -= dt;
+                if (marble.wanderTime <= 0) {
+                    const angle = Math.random() * Math.PI * 2;
+                    moveX = Math.cos(angle);
+                    moveZ = Math.sin(angle);
+                    marble.wanderTime = 0.5 + Math.random() * 1;
+                    marble.wanderDir = { x: moveX, z: moveZ };
                 }
                 if (marble.wanderDir) {
-                    marble.velocity.x += marble.wanderDir.x * 30 * dt;
-                    marble.velocity.z += marble.wanderDir.z * 30 * dt;
+                    moveX = marble.wanderDir.x;
+                    moveZ = marble.wanderDir.z;
                 }
                 
-                // Random jumps for liveliness
-                if (!marble.isJumping && Math.random() < 0.002) {
+                // Random jump occasionally
+                if (!marble.isJumping && Math.random() < 0.003) {
                     marble.isJumping = true;
-                    marble.jumpVelocity = 5 + Math.random() * 3;
+                    marble.jumpVelocity = 6 + Math.random() * 4;
                 }
             }
             
-            // Apply gravity and jump physics
+            // Ensure minimum speed (prevent stopping)
+            const currentSpeed = Math.sqrt(marble.velocity.x * marble.velocity.x + marble.velocity.z * marble.velocity.z);
+            if (currentSpeed < MIN_SPEED && (moveX !== 0 || moveZ !== 0)) {
+                const scale = MIN_SPEED / (currentSpeed || 1);
+                marble.velocity.x = moveX * MIN_SPEED;
+                marble.velocity.z = moveZ * MIN_SPEED;
+            }
+            
+            // Apply acceleration toward movement direction
+            marble.velocity.x += moveX * MARBLE_SPEED * dt;
+            marble.velocity.z += moveZ * MARBLE_SPEED * dt;
+            
+            // Apply friction
+            marble.velocity.x *= 0.98;
+            marble.velocity.z *= 0.98;
+            
+            // Clamp max speed
+            const speed = Math.sqrt(marble.velocity.x * marble.velocity.x + marble.velocity.z * marble.velocity.z);
+            if (speed > 35) {
+                marble.velocity.x = (marble.velocity.x / speed) * 35;
+                marble.velocity.z = (marble.velocity.z / speed) * 35;
+            }
+            
+            // Update position
+            marble.mesh.position.x += marble.velocity.x * dt;
+            marble.mesh.position.z += marble.velocity.z * dt;
+            
+            // Arena boundaries with bounce
+            if (marble.mesh.position.x > ARENA_BOUND) {
+                marble.mesh.position.x = ARENA_BOUND;
+                marble.velocity.x = -Math.abs(marble.velocity.x) * 0.5;
+            }
+            if (marble.mesh.position.x < -ARENA_BOUND) {
+                marble.mesh.position.x = -ARENA_BOUND;
+                marble.velocity.x = Math.abs(marble.velocity.x) * 0.5;
+            }
+            if (marble.mesh.position.z > ARENA_BOUND) {
+                marble.mesh.position.z = ARENA_BOUND;
+                marble.velocity.z = -Math.abs(marble.velocity.z) * 0.5;
+            }
+            if (marble.mesh.position.z < -ARENA_BOUND) {
+                marble.mesh.position.z = -ARENA_BOUND;
+                marble.velocity.z = Math.abs(marble.velocity.z) * 0.5;
+            }
+            
+            // Jump physics
             if (marble.isJumping) {
-                marble.jumpVelocity -= 25 * dt; // Gravity
+                marble.jumpVelocity -= GRAVITY * dt;
                 marble.mesh.position.y += marble.jumpVelocity * dt;
                 
-                // Land on ground
                 if (marble.mesh.position.y <= 1.8) {
                     marble.mesh.position.y = 1.8;
                     marble.isJumping = false;
@@ -2217,28 +2267,10 @@
                 }
             }
             
-            // Apply velocity with friction (only horizontal)
-            marble.velocity.multiplyScalar(0.97);
-            marble.velocity.clampLength(0, 30);
-            
-            // Update position
-            marble.mesh.position.add(marble.velocity.clone().multiplyScalar(dt));
-            
-            // Keep within arena bounds (avoid edges)
-            const bound = 70;
-            if (Math.abs(marble.mesh.position.x) > bound) {
-                marble.velocity.x *= -0.5;
-                marble.mesh.position.x = Math.sign(marble.mesh.position.x) * bound;
-            }
-            if (Math.abs(marble.mesh.position.z) > bound) {
-                marble.velocity.z *= -0.5;
-                marble.mesh.position.z = Math.sign(marble.mesh.position.z) * bound;
-            }
-            
-            // Rotate based on movement
-            if (marble.velocity.length() > 0.5) {
-                const axis = new THREE.Vector3(marble.velocity.z, 0, -marble.velocity.x).normalize();
-                marble.mesh.rotateOnWorldAxis(axis, marble.velocity.length() * dt * 0.5);
+            // Rotate marble based on movement
+            if (speed > 1) {
+                const rotAxis = new THREE.Vector3(marble.velocity.z, 0, -marble.velocity.x).normalize();
+                marble.mesh.rotateOnWorldAxis(rotAxis, speed * dt * 0.3);
             }
         }
 
