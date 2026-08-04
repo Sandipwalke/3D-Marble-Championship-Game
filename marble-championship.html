@@ -378,21 +378,28 @@
             margin-top: 8px;
         }
 
-        .team-showcase { display: flex; gap: 25px; margin-bottom: 40px; }
-        .showcase-team { text-align: center; }
+        .team-showcase { 
+            display: flex; 
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 15px; 
+            margin-bottom: 30px;
+            max-width: 900px;
+        }
+        .showcase-team { text-align: center; min-width: 70px; }
         .showcase-marble {
-            width: 60px;
-            height: 60px;
+            width: 45px;
+            height: 45px;
             border-radius: 50%;
-            margin-bottom: 8px;
-            box-shadow: 0 0 25px currentColor;
+            margin-bottom: 5px;
+            box-shadow: 0 0 20px currentColor;
             animation: floatMarble 3s ease-in-out infinite;
         }
         @keyframes floatMarble {
             0%, 100% { transform: translateY(0); }
-            50% { transform: translateY(-12px); }
+            50% { transform: translateY(-8px); }
         }
-        .showcase-name { font-family: 'Russo One', sans-serif; font-size: 11px; }
+        .showcase-name { font-family: 'Russo One', sans-serif; font-size: 9px; }
 
         .menu-btn {
             font-family: 'Orbitron', sans-serif;
@@ -552,24 +559,7 @@
             <h1 class="menu-title">Marble World Championship</h1>
             <p class="menu-year">Season 2024 - Autonomous Edition</p>
         </div>
-        <div class="team-showcase">
-            <div class="showcase-team">
-                <div class="showcase-marble" style="background: radial-gradient(circle at 30% 30%, #ff8888, #cc2222); color: #cc2222;"></div>
-                <div class="showcase-name">Team Inferno</div>
-            </div>
-            <div class="showcase-team">
-                <div class="showcase-marble" style="background: radial-gradient(circle at 30% 30%, #88aaff, #2255cc); color: #2255cc;"></div>
-                <div class="showcase-name">Team Azure</div>
-            </div>
-            <div class="showcase-team">
-                <div class="showcase-marble" style="background: radial-gradient(circle at 30% 30%, #88ff88, #22aa22); color: #22aa22;"></div>
-                <div class="showcase-name">Team Venom</div>
-            </div>
-            <div class="showcase-team">
-                <div class="showcase-marble" style="background: radial-gradient(circle at 30% 30%, #ffff88, #aaaa22); color: #aaaa22;"></div>
-                <div class="showcase-name">Team Solar</div>
-            </div>
-        </div>
+        <div class="team-showcase" id="home-teams"></div>
         <button class="menu-btn primary" id="start-btn">Watch Championship</button>
     </div>
 
@@ -654,10 +644,26 @@
 
         // 4 Championship Teams
         const TEAMS = [
-            { id: 0, name: '🇺🇸 USA', color: 0x3c3b6e, emissive: 0x1a1a50, style: 'usa', points: 0, wins: 0, losses: 0, gemsCollected: 0, matches: 0 },
-            { id: 1, name: '🇧🇷 Brazil', color: 0xffd700, emissive: 0xcc9900, style: 'brazil', points: 0, wins: 0, losses: 0, gemsCollected: 0, matches: 0 },
-            { id: 2, name: '🇩🇪 Germany', color: 0x000000, emissive: 0x333333, style: 'germany', points: 0, wins: 0, losses: 0, gemsCollected: 0, matches: 0 },
-            { id: 3, name: '🇯🇵 Japan', color: 0xbc002d, emissive: 0x990022, style: 'japan', points: 0, wins: 0, losses: 0, gemsCollected: 0, matches: 0 }
+            { id: 0, name: '🇮🇳 India', color: 0xff9933, emissive: 0xcc6600, style: 'india', points: 0, wins: 0, losses: 0, gemsCollected: 0, matches: 0 },
+            { id: 1, name: '🇺🇸 USA', color: 0x3c3b6e, emissive: 0x1a1a50, style: 'usa', points: 0, wins: 0, losses: 0, gemsCollected: 0, matches: 0 },
+            { id: 2, name: '🇧🇷 Brazil', color: 0xffd700, emissive: 0xcc9900, style: 'brazil', points: 0, wins: 0, losses: 0, gemsCollected: 0, matches: 0 },
+            { id: 3, name: '🇩🇪 Germany', color: 0x000000, emissive: 0x333333, style: 'germany', points: 0, wins: 0, losses: 0, gemsCollected: 0, matches: 0 },
+            { id: 4, name: '🇯🇵 Japan', color: 0xbc002d, emissive: 0x990022, style: 'japan', points: 0, wins: 0, losses: 0, gemsCollected: 0, matches: 0 },
+            { id: 5, name: '🇫🇷 France', color: 0x0055a4, emissive: 0x003377, style: 'france', points: 0, wins: 0, losses: 0, gemsCollected: 0, matches: 0 },
+            { id: 6, name: '🇬🇧 UK', color: 0x012169, emissive: 0x001144, style: 'uk', points: 0, wins: 0, losses: 0, gemsCollected: 0, matches: 0 },
+            { id: 7, name: '🇮🇹 Italy', color: 0x009246, emissive: 0x006633, style: 'italy', points: 0, wins: 0, losses: 0, gemsCollected: 0, matches: 0 },
+            { id: 8, name: '🇪🇸 Spain', color: 0xc60b1e, emissive: 0x990011, style: 'spain', points: 0, wins: 0, losses: 0, gemsCollected: 0, matches: 0 },
+            { id: 9, name: '🇦🇷 Argentina', color: 0x74acdf, emissive: 0x5588bb, style: 'argentina', points: 0, wins: 0, losses: 0, gemsCollected: 0, matches: 0 },
+            { id: 10, name: '🇨🇦 Canada', color: 0xff0000, emissive: 0xcc0000, style: 'canada', points: 0, wins: 0, losses: 0, gemsCollected: 0, matches: 0 },
+            { id: 11, name: '🇦🇺 Australia', color: 0x00008b, emissive: 0x000066, style: 'australia', points: 0, wins: 0, losses: 0, gemsCollected: 0, matches: 0 },
+            { id: 12, name: '🇰🇷 South Korea', color: 0x003478, emissive: 0x002255, style: 'korea', points: 0, wins: 0, losses: 0, gemsCollected: 0, matches: 0 },
+            { id: 13, name: '🇲🇽 Mexico', color: 0x006341, emissive: 0x004433, style: 'mexico', points: 0, wins: 0, losses: 0, gemsCollected: 0, matches: 0 },
+            { id: 14, name: '🇳🇱 Netherlands', color: 0xff6600, emissive: 0xcc4400, style: 'netherlands', points: 0, wins: 0, losses: 0, gemsCollected: 0, matches: 0 },
+            { id: 15, name: '🇵🇹 Portugal', color: 0x006600, emissive: 0x004400, style: 'portugal', points: 0, wins: 0, losses: 0, gemsCollected: 0, matches: 0 },
+            { id: 16, name: '🇸🇪 Sweden', color: 0x006aa7, emissive: 0x004477, style: 'sweden', points: 0, wins: 0, losses: 0, gemsCollected: 0, matches: 0 },
+            { id: 17, name: '🇨🇭 Switzerland', color: 0xff0000, emissive: 0xcc0000, style: 'switzerland', points: 0, wins: 0, losses: 0, gemsCollected: 0, matches: 0 },
+            { id: 18, name: '🇹🇷 Turkey', color: 0xe30a17, emissive: 0x990011, style: 'turkey', points: 0, wins: 0, losses: 0, gemsCollected: 0, matches: 0 },
+            { id: 19, name: '🇿🇦 South Africa', color: 0x007a4d, emissive: 0x005533, style: 'southafrica', points: 0, wins: 0, losses: 0, gemsCollected: 0, matches: 0 }
         ];
 
         // Game State
@@ -826,6 +832,7 @@
                 createAudience();
                 createFlagsAndBanners();
                 setupCameraControls();
+                populateHomeTeams();
 
                 window.addEventListener('resize', onResize);
                 document.getElementById('start-btn').addEventListener('click', startChampionship);
@@ -838,6 +845,20 @@
                 document.getElementById('loading').classList.add('hidden');
                 alert('Error loading game: ' + error.message);
             }
+        }
+
+        function populateHomeTeams() {
+            const container = document.getElementById('home-teams');
+            container.innerHTML = TEAMS.map(t => {
+                const hex = '#' + t.color.toString(16).padStart(6, '0');
+                const emissive = '#' + t.emissive.toString(16).padStart(6, '0');
+                return `
+                    <div class="showcase-team">
+                        <div class="showcase-marble" style="background: radial-gradient(circle at 30% 30%, ${hex}, ${emissive}); color: ${emissive};"></div>
+                        <div class="showcase-name">${t.name}</div>
+                    </div>
+                `;
+            }).join('');
         }
 
         // Camera System Functions
