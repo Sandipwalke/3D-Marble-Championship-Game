@@ -760,6 +760,29 @@
         import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
         import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
         import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
+        import { RGBELoader } from 'three/addons/loaders/RGBELoader.js';
+
+        // Asset paths
+        const ASSETS = {
+            textures: {
+                floorDiffuse: 'assets/textures/floor_diffuse.jpg',
+                floorNormal: 'assets/textures/floor_normal.jpg',
+                woodDiffuse: 'assets/textures/wood_diffuse.jpg',
+                brickDiffuse: 'assets/textures/brick_diffuse.jpg',
+                lava: 'assets/textures/lava.jpg',
+                waterNormal: 'assets/textures/water_normal.jpg',
+                roughness: 'assets/textures/roughness.jpg'
+            },
+            hdri: {
+                sunset: 'assets/hdri/sunset_industrial.hdr',
+                night: 'assets/hdri/vignaioli_night.hdr'
+            }
+        };
+
+        // Texture cache
+        let textureLoader;
+        let loadedTextures = {};
+        let pmremGenerator;
 
         // Stadium configurations
         const STADIUMS = [
@@ -892,7 +915,7 @@
         };
 
         // Initialize
-        function init() {
+        async function init() {
             // Scene
             scene = new THREE.Scene();
 
@@ -909,6 +932,7 @@
             renderer.shadowMap.type = THREE.PCFSoftShadowMap;
             renderer.toneMapping = THREE.ACESFilmicToneMapping;
             renderer.toneMappingExposure = 1.2;
+            renderer.outputColorSpace = THREE.SRGBColorSpace;
             document.getElementById('game-container').appendChild(renderer.domElement);
 
             // Post-processing
@@ -923,6 +947,15 @@
 
             const vignettePass = new ShaderPass(VignetteShader);
             composer.addPass(vignettePass);
+
+            // Setup texture loader and PMREM generator
+            textureLoader = new THREE.TextureLoader();
+            pmremGenerator = new THREE.PMREMGenerator(renderer);
+            pmremGenerator.compileEquirectangularShader();
+
+            // Load assets
+            await loadTextures();
+            await loadHDRIs();
 
             // Lighting
             setupLighting();
@@ -958,6 +991,60 @@
 
             // Start animation loop
             animate();
+        }
+
+        // Load textures from assets folder
+        async function loadTextures() {
+            const loadPromises = [];
+            
+            for (const [name, path] of Object.entries(ASSETS.textures)) {
+                loadPromises.push(
+                    new Promise((resolve) => {
+                        textureLoader.load(
+                            path,
+                            (texture) => {
+                                texture.colorSpace = THREE.SRGBColorSpace;
+                                texture.wrapS = texture.wrapT = THREE.RepeatWrapping;
+                                loadedTextures[name] = texture;
+                                console.log(`Loaded texture: ${name}`);
+                                resolve();
+                            },
+                            undefined,
+                            () => {
+                                console.warn(`Failed to load texture: ${path}`);
+                                resolve();
+                            }
+                        );
+                    })
+                );
+            }
+            
+            await Promise.all(loadPromises);
+        }
+
+        // Load HDRI environment maps
+        async function loadHDRIs() {
+            const rgbeLoader = new RGBELoader();
+            
+            for (const [name, path] of Object.entries(ASSETS.hdri)) {
+                try {
+                    const texture = await new Promise((resolve, reject) => {
+                        rgbeLoader.load(
+                            path,
+                            (texture) => resolve(texture),
+                            undefined,
+                            (error) => reject(error)
+                        );
+                    });
+                    
+                    const envMap = pmremGenerator.fromEquirectangular(texture).texture;
+                    loadedTextures[`hdri_${name}`] = envMap;
+                    texture.dispose();
+                    console.log(`Loaded HDRI: ${name}`);
+                } catch (error) {
+                    console.warn(`Failed to load HDRI: ${path}`, error);
+                }
+            }
         }
 
         function setupLighting() {
@@ -1130,6 +1217,7 @@
             floorGeo.computeVertexNormals();
 
             let floorMat;
+            let envMap = loadedTextures.hdri_sunset;
             
             switch (stadium.theme) {
                 case 'synthwave':
@@ -1137,6 +1225,7 @@
                         color: 0x1a0a2e,
                         metalness: 0.9,
                         roughness: 0.2,
+                        envMap: envMap,
                         envMapIntensity: 1.5
                     });
                     break;
@@ -1147,21 +1236,31 @@
                         roughness: 0.1,
                         transmission: 0.6,
                         thickness: 2,
-                        clearcoat: 1
+                        clearcoat: 1,
+                        envMap: envMap,
+                        envMapIntensity: 1.5
                     });
                     break;
                 case 'lava':
                     floorMat = new THREE.MeshStandardMaterial({
-                        color: 0x333333,
-                        metalness: 0.8,
-                        roughness: 0.4
+                        map: loadedTextures.floorDiffuse,
+                        metalness: 0.3,
+                        roughness: 0.7,
+                        envMap: envMap,
+                        envMapIntensity: 0.8
                     });
+                    if (floorMat.map) {
+                        floorMat.map.repeat.set(8, 8);
+                    }
                     break;
                 case 'space':
+                    envMap = loadedTextures.hdri_night;
                     floorMat = new THREE.MeshStandardMaterial({
                         color: 0x222233,
                         metalness: 0.95,
-                        roughness: 0.1
+                        roughness: 0.1,
+                        envMap: envMap,
+                        envMapIntensity: 2.0
                     });
                     break;
                 case 'underwater':
@@ -1169,7 +1268,9 @@
                         color: 0x004466,
                         metalness: 0.2,
                         roughness: 0.3,
-                        transmission: 0.4
+                        transmission: 0.4,
+                        envMap: envMap,
+                        envMapIntensity: 1.0
                     });
                     break;
                 case 'crystal':
@@ -1178,15 +1279,34 @@
                         metalness: 0.8,
                         roughness: 0.1,
                         iridescence: 1,
-                        iridescenceIOR: 1.5
+                        iridescenceIOR: 1.5,
+                        envMap: envMap,
+                        envMapIntensity: 2.0
                     });
+                    break;
+                case 'ruins':
+                    floorMat = new THREE.MeshStandardMaterial({
+                        map: loadedTextures.brickDiffuse,
+                        metalness: 0.4,
+                        roughness: 0.6,
+                        envMap: envMap,
+                        envMapIntensity: 1.0
+                    });
+                    if (floorMat.map) {
+                        floorMat.map.repeat.set(10, 10);
+                    }
                     break;
                 default:
                     floorMat = new THREE.MeshStandardMaterial({
-                        color: 0x444444,
-                        metalness: 0.7,
-                        roughness: 0.3
+                        map: loadedTextures.floorDiffuse,
+                        metalness: 0.6,
+                        roughness: 0.4,
+                        envMap: envMap,
+                        envMapIntensity: 1.0
                     });
+                    if (floorMat.map) {
+                        floorMat.map.repeat.set(8, 8);
+                    }
             }
 
             const floor = new THREE.Mesh(floorGeo, floorMat);
@@ -1556,6 +1676,13 @@
         }
 
         function updateLightingForStadium(stadium) {
+            // Set scene environment
+            let envMap = loadedTextures.hdri_sunset;
+            if (stadium.theme === 'space' || stadium.theme === 'haunted') {
+                envMap = loadedTextures.hdri_night;
+            }
+            scene.environment = envMap;
+            
             scene.children.forEach(child => {
                 if (child instanceof THREE.DirectionalLight) {
                     child.color = new THREE.Color(stadium.colors.primary);
