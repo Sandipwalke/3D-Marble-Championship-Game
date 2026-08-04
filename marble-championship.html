@@ -635,10 +635,10 @@
 
         // 4 Championship Teams
         const TEAMS = [
-            { id: 0, name: 'Team Inferno', color: 0xff4444, emissive: 0xff2222, style: 'flame' },
-            { id: 1, name: 'Team Azure', color: 0x4488ff, emissive: 0x2266ff, style: 'ice' },
-            { id: 2, name: 'Team Venom', color: 0x44ff44, emissive: 0x22cc22, style: 'venom' },
-            { id: 3, name: 'Team Solar', color: 0xffff44, emissive: 0xffcc00, style: 'solar' }
+            { id: 0, name: 'Team Inferno', color: 0xff4444, emissive: 0xff2222, style: 'flame', points: 0, wins: 0, losses: 0, gemsCollected: 0, matches: 0 },
+            { id: 1, name: 'Team Azure', color: 0x4488ff, emissive: 0x2266ff, style: 'ice', points: 0, wins: 0, losses: 0, gemsCollected: 0, matches: 0 },
+            { id: 2, name: 'Team Venom', color: 0x44ff44, emissive: 0x22cc22, style: 'venom', points: 0, wins: 0, losses: 0, gemsCollected: 0, matches: 0 },
+            { id: 3, name: 'Team Solar', color: 0xffff44, emissive: 0xffcc00, style: 'solar', points: 0, wins: 0, losses: 0, gemsCollected: 0, matches: 0 }
         ];
 
         // Game State
@@ -959,9 +959,10 @@
         // Leaderboard and Schedule Functions
         function updateLeaderboard() {
             const table = document.getElementById('leaderboard-table');
+            // Sort by tournament points (from TEAMS object which is updated in endMatch)
             const sorted = [...TEAMS].sort((a, b) => {
-                const aPts = gameState.groupResults[a.id].points;
-                const bPts = gameState.groupResults[b.id].points;
+                const aPts = a.points || 0;
+                const bPts = b.points || 0;
                 if (aPts !== bPts) return bPts - aPts;
                 return (b.gemsCollected || 0) - (a.gemsCollected || 0);
             });
@@ -970,14 +971,13 @@
                 const posClass = i === 0 ? 'gold' : i === 1 ? 'silver' : i === 2 ? 'bronze' : '';
                 const rowClass = i < 2 ? 'top-2' : '';
                 const hex = '#' + team.color.toString(16).padStart(6, '0');
-                const pts = gameState.groupResults[team.id].points;
-                const stats = gameState.groupResults[team.id];
+                const pts = team.points || 0;
                 return `
                     <div class="leaderboard-row ${rowClass}">
                         <div class="leaderboard-pos ${posClass}">${i + 1}</div>
                         <div class="leaderboard-marble" style="background: radial-gradient(circle at 30% 30%, ${hex}, ${getHex(team.emissive)}); color: ${hex}"></div>
                         <div class="leaderboard-name">${team.name}</div>
-                        <div class="leaderboard-stats">${stats.wins}W-${stats.losses}L</div>
+                        <div class="leaderboard-stats">${team.wins || 0}W-${team.losses || 0}L</div>
                         <div class="leaderboard-pts">${pts} pts</div>
                     </div>
                 `;
