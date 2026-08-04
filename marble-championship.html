@@ -1704,12 +1704,12 @@
         }
         
         function setupLighting() {
-            // Ambient light - soft fill
-            const ambient = new THREE.AmbientLight(0x404060, 0.4);
+            // Bright ambient light - soft fill
+            const ambient = new THREE.AmbientLight(0xffffff, 0.6);
             scene.add(ambient);
             
-            // Main directional light (sun/moon)
-            const mainLight = new THREE.DirectionalLight(0xffeedd, 0.8);
+            // Main directional light (sun/moon) - brighter
+            const mainLight = new THREE.DirectionalLight(0xffffff, 1.2);
             mainLight.position.set(50, 100, 50);
             mainLight.castShadow = true;
             mainLight.shadow.mapSize.width = 2048;
@@ -1722,31 +1722,75 @@
             mainLight.shadow.camera.bottom = -150;
             scene.add(mainLight);
             
-            // Hemisphere light for sky/ground color
-            const hemiLight = new THREE.HemisphereLight(0x4466aa, 0x222244, 0.5);
+            // Hemisphere light for sky/ground color - brighter
+            const hemiLight = new THREE.HemisphereLight(0x87ceeb, 0x3a5f0b, 0.8);
             scene.add(hemiLight);
             
-            // Stadium spotlights - colored
+            // Stadium spotlights - colored, brighter
             const spotColors = [0xff4444, 0x4444ff, 0x44ff44, 0xffff44, 0xff44ff, 0x44ffff];
-            for (let i = 0; i < 6; i++) {
-                const angle = (i / 6) * Math.PI * 2;
-                const spotLight = new THREE.SpotLight(spotColors[i], 3, 150, Math.PI / 4, 0.5, 1);
+            for (let i = 0; i < 8; i++) {
+                const angle = (i / 8) * Math.PI * 2;
+                const spotLight = new THREE.SpotLight(spotColors[i % spotColors.length], 5, 200, Math.PI / 3, 0.3, 1);
                 spotLight.position.set(
-                    Math.cos(angle) * 80,
-                    60,
-                    Math.sin(angle) * 80
+                    Math.cos(angle) * 100,
+                    80,
+                    Math.sin(angle) * 100
                 );
                 spotLight.target.position.set(0, 0, 0);
                 scene.add(spotLight);
                 scene.add(spotLight.target);
             }
             
-            // Trophy spotlight
-            const trophyLight = new THREE.SpotLight(0xffd700, 5, 50, Math.PI / 6, 0.5, 1);
-            trophyLight.position.set(0, 40, 0);
-            trophyLight.target.position.set(0, 3, 0);
+            // White stadium flood lights - top of arena
+            for (let i = 0; i < 4; i++) {
+                const angle = (i / 4) * Math.PI * 2 + Math.PI / 4;
+                const floodLight = new THREE.SpotLight(0xffffff, 4, 180, Math.PI / 4, 0.5, 1);
+                floodLight.position.set(
+                    Math.cos(angle) * 90,
+                    70,
+                    Math.sin(angle) * 90
+                );
+                floodLight.target.position.set(0, 0, 0);
+                scene.add(floodLight);
+                scene.add(floodLight.target);
+            }
+            
+            // Point lights around the arena for uniform illumination
+            const pointColors = [0xffa500, 0xffffff, 0xffa500, 0xffffff];
+            for (let i = 0; i < 4; i++) {
+                const angle = (i / 4) * Math.PI * 2;
+                const pointLight = new THREE.PointLight(pointColors[i], 2, 150, 1);
+                pointLight.position.set(
+                    Math.cos(angle) * 110,
+                    40,
+                    Math.sin(angle) * 110
+                );
+                scene.add(pointLight);
+            }
+            
+            // Trophy spotlight - brighter
+            const trophyLight = new THREE.SpotLight(0xffd700, 8, 60, Math.PI / 4, 0.3, 1);
+            trophyLight.position.set(0, 50, 0);
+            trophyLight.target.position.set(0, 5, 0);
             scene.add(trophyLight);
             scene.add(trophyLight.target);
+            
+            // Additional fill lights for the arena floor
+            const fillLight1 = new THREE.PointLight(0xffffcc, 3, 120, 1.5);
+            fillLight1.position.set(0, 25, 60);
+            scene.add(fillLight1);
+            
+            const fillLight2 = new THREE.PointLight(0xffffcc, 3, 120, 1.5);
+            fillLight2.position.set(0, 25, -60);
+            scene.add(fillLight2);
+            
+            const fillLight3 = new THREE.PointLight(0xffffcc, 3, 120, 1.5);
+            fillLight3.position.set(60, 25, 0);
+            scene.add(fillLight3);
+            
+            const fillLight4 = new THREE.PointLight(0xffffcc, 3, 120, 1.5);
+            fillLight4.position.set(-60, 25, 0);
+            scene.add(fillLight4);
         }
         
         function createObstacles() {
