@@ -2655,8 +2655,8 @@
             if (marble.isJumping === undefined) marble.isJumping = false;
             if (marble.jumpVelocity === undefined) marble.jumpVelocity = 0;
             
-            const SPEED = 40;
-            const JUMP_POWER = 13;
+            const SPEED = 55;
+            const JUMP_POWER = 15;
             const GRAVITY = 32;
             const BOUND = 55;
             
@@ -2668,54 +2668,119 @@
                 });
             }
             
-            // Pick new target every 0.8 seconds or if current target is collected
+            // Find nearest uncollected gem (efficient pathfinding)
             const now = Date.now();
-            if (now - marble._targetTime > 800 || !marble._currentTarget || marble._currentTarget.userData.collected) {
-                if (uncollected.length > 0) {
-                    // Pick random uncollected gem (more interesting than always nearest)
-                    marble._currentTarget = uncollected[Math.floor(Math.random() * uncollected.length)];
+            const shouldFindNewTarget = !marble._currentTarget || 
+                                        marble._currentTarget.userData.collected ||
+                                        (now - marble._targetTime > 2000 && uncollected.length > 0);
+            
+            if (shouldFindNewTarget && uncollected.length > 0) {
+                let nearestGem = null;
+                let nearestDist = Infinity;
+                
+                uncollected.forEach(g => {
+                    const dx = g.position.x - marble.mesh.position.x;
+                    const dy = g.position.y - marble.mesh.position.y;
+                    const dz = g.position.z - marble.mesh.position.z;
+                    const dist3D = Math.sqrt(dx*dx + dy*dy + dz*dz);
+                    
+                    // Weight by 3D distance, preferring reachable gems
+                    const reachableWeight = g.position.y <= 8 ? 1.0 : 1.5;
+                    const weightedDist = dist3D * reachableWeight;
+                    
+                    if (weightedDist < nearestDist) {
+                        nearestDist = weightedDist;
+                        nearestGem = g;
+                    }
+                });
+                
+                if (nearestGem) {
+                    marble._currentTarget = nearestGem;
                     marble._targetTime = now;
                 }
             }
             
-            // Move toward target
+            // Move toward target with obstacle avoidance
             if (marble._currentTarget && uncollected.length > 0) {
                 const target = marble._currentTarget;
                 const dx = target.position.x - marble.mesh.position.x;
+                const dy = target.position.y - marble.mesh.position.y;
                 const dz = target.position.z - marble.mesh.position.z;
                 const dist = Math.sqrt(dx*dx + dz*dz);
                 
-                if (dist > 1) {
-                    // Move toward target
-                    marble.mesh.position.x += (dx / dist) * SPEED * dt;
-                    marble.mesh.position.z += (dz / dist) * SPEED * dt;
+                if (dist > 0.5) {
+                    // Normalize direction
+                    let moveX = dx / dist;
+                    let moveZ = dz / dist;
                     
-                    // Jump if gem is above and we're close enough
+                    // Check for nearby obstacles and steer away
+                    if (obstaclesGroup) {
+                        obstaclesGroup.children.forEach(obs => {
+                            const ox = obs.position.x - marble.mesh.position.x;
+                            const oz = obs.position.z - marble.mesh.position.z;
+                            const obstacleDist = Math.sqrt(ox*ox + oz*oz);
+                            
+                            if (obstacleDist < 15 && obstacleDist > 0) {
+                                // Push away from obstacle
+                                const pushStrength = (15 - obstacleDist) / 15 * 0.6;
+                                moveX -= (ox / obstacleDist) * pushStrength;
+                                moveZ -= (oz / obstacleDist) * pushStrength;
+                            }
+                        });
+                    }
+                    
+                    // Re-normalize after obstacle avoidance
+                    const moveDist = Math.sqrt(moveX*moveX + moveZ*moveZ);
+                    if (moveDist > 0) {
+                        moveX /= moveDist;
+                        moveZ /= moveDist;
+                    }
+                    
+                    // Move toward target
+                    marble.mesh.position.x += moveX * SPEED * dt;
+                    marble.mesh.position.z += moveZ * SPEED * dt;
+                    
+                    // Jump if gem is above and we're close enough (3D distance)
                     if (!marble.isJumping) {
-                        const heightDiff = target.position.y - marble.mesh.position.y;
-                        if (heightDiff > 2 && dist < 35) {
+                        const dist3D = Math.sqrt(dx*dx + dy*dy + dz*dz);
+                        const heightDiff = dy;
+                        
+                        // Jump when close and gem is above
+                        if (heightDiff > 1.5 && dist3D < 25) {
                             marble.isJumping = true;
-                            marble.jumpVelocity = JUMP_POWER;
+                            marble.jumpVelocity = JUMP_POWER + Math.abs(heightDiff) * 0.3;
+                        }
+                        // Also jump for elevated gems even from distance
+                        else if (target.userData.type === 'elevated' && dist < 15 && dist > 3) {
+                            marble.isJumping = true;
+                            marble.jumpVelocity = JUMP_POWER * 0.8;
                         }
                     }
                 }
-            } else {
-                // No gems - move in large circles
-                const angle = now * 0.0003 + marble.team.id * 1.57;
-                marble.mesh.position.x += Math.cos(angle) * SPEED * 0.5 * dt;
-                marble.mesh.position.z += Math.sin(angle) * SPEED * 0.5 * dt;
+            } else if (uncollected.length === 0) {
+                // No gems left - patrol around
+                const angle = now * 0.0005 + marble.team.id * 1.57;
+                marble.mesh.position.x += Math.cos(angle) * SPEED * 0.3 * dt;
+                marble.mesh.position.z += Math.sin(angle) * SPEED * 0.3 * dt;
             }
             
-            // Keep in bounds
+            // Keep in bounds with soft bounce
+            const boundBuffer = 5;
             if (marble.mesh.position.x > BOUND) marble.mesh.position.x = BOUND;
             if (marble.mesh.position.x < -BOUND) marble.mesh.position.x = -BOUND;
             if (marble.mesh.position.z > BOUND) marble.mesh.position.z = BOUND;
             if (marble.mesh.position.z < -BOUND) marble.mesh.position.z = -BOUND;
             
-            // Jump physics
+            // Jump physics with better air control
             if (marble.isJumping) {
                 marble.jumpVelocity -= GRAVITY * dt;
                 marble.mesh.position.y += marble.jumpVelocity * dt;
+                
+                // Add slight horizontal control in air toward target
+                if (dist > 1) {
+                    marble.mesh.position.x += (dx / dist) * 10 * dt;
+                    marble.mesh.position.z += (dz / dist) * 10 * dt;
+                }
                 
                 if (marble.mesh.position.y <= 1.8) {
                     marble.mesh.position.y = 1.8;
@@ -2731,9 +2796,9 @@
             marble._prevZ = marble.mesh.position.z;
             
             const moveDist = Math.sqrt(moveX*moveX + moveZ*moveZ);
-            if (moveDist > 0.1) {
+            if (moveDist > 0.05) {
                 const axis = new THREE.Vector3(moveZ, 0, -moveX).normalize();
-                marble.mesh.rotateOnWorldAxis(axis, moveDist * dt * 2);
+                marble.mesh.rotateOnWorldAxis(axis, moveDist * dt * 3);
             }
         }
 
