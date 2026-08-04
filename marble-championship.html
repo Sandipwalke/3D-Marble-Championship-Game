@@ -656,29 +656,30 @@
         import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
         import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
         import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+        import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 
         // 4 Championship Teams
         const TEAMS = [
-            { id: 0, name: '🇮🇳 India', color: 0xff9933, emissive: 0xcc6600, style: 'india', points: 0, wins: 0, losses: 0, gemsCollected: 0, matches: 0 },
-            { id: 1, name: '🇺🇸 USA', color: 0x3c3b6e, emissive: 0x1a1a50, style: 'usa', points: 0, wins: 0, losses: 0, gemsCollected: 0, matches: 0 },
-            { id: 2, name: '🇧🇷 Brazil', color: 0xffd700, emissive: 0xcc9900, style: 'brazil', points: 0, wins: 0, losses: 0, gemsCollected: 0, matches: 0 },
-            { id: 3, name: '🇩🇪 Germany', color: 0x000000, emissive: 0x333333, style: 'germany', points: 0, wins: 0, losses: 0, gemsCollected: 0, matches: 0 },
-            { id: 4, name: '🇯🇵 Japan', color: 0xbc002d, emissive: 0x990022, style: 'japan', points: 0, wins: 0, losses: 0, gemsCollected: 0, matches: 0 },
-            { id: 5, name: '🇫🇷 France', color: 0x0055a4, emissive: 0x003377, style: 'france', points: 0, wins: 0, losses: 0, gemsCollected: 0, matches: 0 },
-            { id: 6, name: '🇬🇧 UK', color: 0x012169, emissive: 0x001144, style: 'uk', points: 0, wins: 0, losses: 0, gemsCollected: 0, matches: 0 },
-            { id: 7, name: '🇮🇹 Italy', color: 0x009246, emissive: 0x006633, style: 'italy', points: 0, wins: 0, losses: 0, gemsCollected: 0, matches: 0 },
-            { id: 8, name: '🇪🇸 Spain', color: 0xc60b1e, emissive: 0x990011, style: 'spain', points: 0, wins: 0, losses: 0, gemsCollected: 0, matches: 0 },
-            { id: 9, name: '🇦🇷 Argentina', color: 0x74acdf, emissive: 0x5588bb, style: 'argentina', points: 0, wins: 0, losses: 0, gemsCollected: 0, matches: 0 },
-            { id: 10, name: '🇨🇦 Canada', color: 0xff0000, emissive: 0xcc0000, style: 'canada', points: 0, wins: 0, losses: 0, gemsCollected: 0, matches: 0 },
-            { id: 11, name: '🇦🇺 Australia', color: 0x00008b, emissive: 0x000066, style: 'australia', points: 0, wins: 0, losses: 0, gemsCollected: 0, matches: 0 },
-            { id: 12, name: '🇰🇷 South Korea', color: 0x003478, emissive: 0x002255, style: 'korea', points: 0, wins: 0, losses: 0, gemsCollected: 0, matches: 0 },
-            { id: 13, name: '🇲🇽 Mexico', color: 0x006341, emissive: 0x004433, style: 'mexico', points: 0, wins: 0, losses: 0, gemsCollected: 0, matches: 0 },
-            { id: 14, name: '🇳🇱 Netherlands', color: 0xff6600, emissive: 0xcc4400, style: 'netherlands', points: 0, wins: 0, losses: 0, gemsCollected: 0, matches: 0 },
-            { id: 15, name: '🇵🇹 Portugal', color: 0x006600, emissive: 0x004400, style: 'portugal', points: 0, wins: 0, losses: 0, gemsCollected: 0, matches: 0 },
-            { id: 16, name: '🇸🇪 Sweden', color: 0x006aa7, emissive: 0x004477, style: 'sweden', points: 0, wins: 0, losses: 0, gemsCollected: 0, matches: 0 },
-            { id: 17, name: '🇨🇭 Switzerland', color: 0xff0000, emissive: 0xcc0000, style: 'switzerland', points: 0, wins: 0, losses: 0, gemsCollected: 0, matches: 0 },
-            { id: 18, name: '🇹🇷 Turkey', color: 0xe30a17, emissive: 0x990011, style: 'turkey', points: 0, wins: 0, losses: 0, gemsCollected: 0, matches: 0 },
-            { id: 19, name: '🇿🇦 South Africa', color: 0x007a4d, emissive: 0x005533, style: 'southafrica', points: 0, wins: 0, losses: 0, gemsCollected: 0, matches: 0 }
+            { id: 0, name: 'India', color: 0xff9933, emissive: 0xcc6600, style: 'india', points: 0, wins: 0, losses: 0, gemsCollected: 0, matches: 0 },
+            { id: 1, name: 'USA', color: 0x3c3b6e, emissive: 0x1a1a50, style: 'usa', points: 0, wins: 0, losses: 0, gemsCollected: 0, matches: 0 },
+            { id: 2, name: 'Brazil', color: 0xffd700, emissive: 0xcc9900, style: 'brazil', points: 0, wins: 0, losses: 0, gemsCollected: 0, matches: 0 },
+            { id: 3, name: 'Germany', color: 0x000000, emissive: 0x333333, style: 'germany', points: 0, wins: 0, losses: 0, gemsCollected: 0, matches: 0 },
+            { id: 4, name: 'Japan', color: 0xbc002d, emissive: 0x990022, style: 'japan', points: 0, wins: 0, losses: 0, gemsCollected: 0, matches: 0 },
+            { id: 5, name: 'France', color: 0x0055a4, emissive: 0x003377, style: 'france', points: 0, wins: 0, losses: 0, gemsCollected: 0, matches: 0 },
+            { id: 6, name: 'UK', color: 0x012169, emissive: 0x001144, style: 'uk', points: 0, wins: 0, losses: 0, gemsCollected: 0, matches: 0 },
+            { id: 7, name: 'Italy', color: 0x009246, emissive: 0x006633, style: 'italy', points: 0, wins: 0, losses: 0, gemsCollected: 0, matches: 0 },
+            { id: 8, name: 'Spain', color: 0xc60b1e, emissive: 0x990011, style: 'spain', points: 0, wins: 0, losses: 0, gemsCollected: 0, matches: 0 },
+            { id: 9, name: 'Argentina', color: 0x74acdf, emissive: 0x5588bb, style: 'argentina', points: 0, wins: 0, losses: 0, gemsCollected: 0, matches: 0 },
+            { id: 10, name: 'Canada', color: 0xff0000, emissive: 0xcc0000, style: 'canada', points: 0, wins: 0, losses: 0, gemsCollected: 0, matches: 0 },
+            { id: 11, name: 'Australia', color: 0x00008b, emissive: 0x000066, style: 'australia', points: 0, wins: 0, losses: 0, gemsCollected: 0, matches: 0 },
+            { id: 12, name: 'South Korea', color: 0x003478, emissive: 0x002255, style: 'korea', points: 0, wins: 0, losses: 0, gemsCollected: 0, matches: 0 },
+            { id: 13, name: 'Mexico', color: 0x006341, emissive: 0x004433, style: 'mexico', points: 0, wins: 0, losses: 0, gemsCollected: 0, matches: 0 },
+            { id: 14, name: 'Netherlands', color: 0xff6600, emissive: 0xcc4400, style: 'netherlands', points: 0, wins: 0, losses: 0, gemsCollected: 0, matches: 0 },
+            { id: 15, name: 'Portugal', color: 0x006600, emissive: 0x004400, style: 'portugal', points: 0, wins: 0, losses: 0, gemsCollected: 0, matches: 0 },
+            { id: 16, name: 'Sweden', color: 0x006aa7, emissive: 0x004477, style: 'sweden', points: 0, wins: 0, losses: 0, gemsCollected: 0, matches: 0 },
+            { id: 17, name: 'Switzerland', color: 0xff0000, emissive: 0xcc0000, style: 'switzerland', points: 0, wins: 0, losses: 0, gemsCollected: 0, matches: 0 },
+            { id: 18, name: 'Turkey', color: 0xe30a17, emissive: 0x990011, style: 'turkey', points: 0, wins: 0, losses: 0, gemsCollected: 0, matches: 0 },
+            { id: 19, name: 'South Africa', color: 0x007a4d, emissive: 0x005533, style: 'southafrica', points: 0, wins: 0, losses: 0, gemsCollected: 0, matches: 0 }
         ];
 
         // Game State
@@ -696,6 +697,8 @@
 
         // Three.js
         let scene, camera, renderer, composer, clock;
+        let loadedModels = {}; // Store loaded 3D models
+        const gltfLoader = new GLTFLoader();
         let gemsGroup, audienceGroup, trophyGroup;
         let flagsGroup, bannersGroup, obstaclesGroup;
 
@@ -1851,9 +1854,37 @@
             return g;
         }
 
+        function loadModels() {
+            const modelFiles = [
+                { name: 'duck', path: 'assets/models/duck.glb' },
+                { name: 'truck', path: 'assets/models/truck.glb' },
+                { name: 'car', path: 'assets/models/car.glb' },
+                { name: 'lantern', path: 'assets/models/lantern.glb' }
+            ];
+            
+            const baseUrl = window.location.href.split('/').slice(0, -1).join('/') + '/';
+            
+            modelFiles.forEach(model => {
+                gltfLoader.load(
+                    baseUrl + model.path,
+                    (gltf) => {
+                        loadedModels[model.name] = gltf.scene;
+                        console.log(`Loaded model: ${model.name}`);
+                    },
+                    undefined,
+                    (error) => {
+                        console.log(`Failed to load ${model.name}:`, error);
+                    }
+                );
+            });
+        }
+
         function createAudience() {
             audienceGroup = new THREE.Group();
             scene.add(audienceGroup);
+            
+            // Load 3D models in background
+            loadModels();
             
             // Place audience on stadium stands
             const standPositions = [];
@@ -1895,6 +1926,18 @@
         }
 
         function createAudienceMember(seed) {
+            // Try to use a loaded 3D model if available
+            const modelNames = Object.keys(loadedModels);
+            
+            // 30% chance to use a 3D model if one is loaded
+            if (modelNames.length > 0 && Math.random() < 0.3) {
+                const modelName = modelNames[Math.floor(Math.random() * modelNames.length)];
+                const model = loadedModels[modelName].clone();
+                model.scale.set(0.5, 0.5, 0.5);
+                return model;
+            }
+            
+            // Fall back to geometric shapes
             const g = new THREE.Group();
             
             // Use seed for consistent random values
@@ -2211,10 +2254,8 @@
 
             // Create gems at different heights for more strategic gameplay
             const gemTypes = [
-                { y: 1.8, count: 20, desc: 'ground' },      // Ground level gems
-                { y: 4, count: 15, desc: 'elevated' },        // Medium height gems near obstacles
-                { y: 7, count: 10, desc: 'high' },           // High gems requiring navigation
-                { y: 12, count: 5, desc: 'floating' }        // Floating challenge gems
+                { y: 1.8, count: 25, desc: 'ground' },      // Ground level gems
+                { y: 4, count: 15, desc: 'elevated' }        // Medium height gems near obstacles
             ];
             
             gemTypes.forEach(type => {
@@ -2222,11 +2263,9 @@
                     const gem = new THREE.Mesh(
                         new THREE.OctahedronGeometry(0.7, 0),
                         new THREE.MeshStandardMaterial({
-                            color: type.desc === 'floating' ? 0x00ffff : 
-                                   type.desc === 'high' ? 0xff66ff : 
+                            color: type.desc === 'high' ? 0xff66ff : 
                                    type.desc === 'elevated' ? 0x66ff66 : 0xffd700,
-                            emissive: type.desc === 'floating' ? 0x00aaaa : 
-                                      type.desc === 'high' ? 0xaa00aa : 
+                            emissive: type.desc === 'high' ? 0xaa00aa : 
                                       type.desc === 'elevated' ? 0x00aa00 : 0xffaa00, 
                             emissiveIntensity: 0.6,
                             metalness: 0.8, roughness: 0.2
@@ -2646,7 +2685,6 @@
                         const dist3D = m.mesh.position.distanceTo(g.position);
                         // Require marble to be closer to elevated gems (they're harder to collect)
                         const requiredDist = g.userData.type === 'bonus' ? 4.5 : 
-                                            g.userData.type === 'floating' ? 4 : 
                                             g.userData.type === 'high' ? 3.5 : 
                                             g.userData.type === 'elevated' ? 3 : 2.8;
                         
@@ -2808,7 +2846,6 @@
                         g.rotation.y = time * 2.5 + (g.userData.animOffset || 0);
                         // Bob at the gem's specific base height with type-dependent amplitude
                         const amp = g.userData.type === 'bonus' ? 0.8 : 
-                                   g.userData.type === 'floating' ? 0.6 : 
                                    g.userData.type === 'high' ? 0.5 : 
                                    g.userData.type === 'elevated' ? 0.4 : 0.35;
                         g.position.y = g.userData.baseY + Math.sin(time * (g.userData.type === 'bonus' ? 4 : 3.5) + (g.userData.animOffset || 0)) * amp;
