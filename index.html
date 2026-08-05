@@ -660,7 +660,6 @@
         import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
         import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
         import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
-        import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 
         // 4 Championship Teams
         const TEAMS = [
@@ -701,8 +700,6 @@
 
         // Three.js
         let scene, camera, renderer, composer, clock;
-        let loadedModels = {}; // Store loaded 3D models
-        const gltfLoader = new GLTFLoader();
         let gemsGroup, audienceGroup, trophyGroup, powerupsGroup;
         let flagsGroup, bannersGroup, obstaclesGroup;
 
@@ -2244,81 +2241,86 @@
             return g;
         }
 
-        function loadModels() {
-            const modelFiles = [
-                { name: 'duck', path: 'assets/models/duck.glb' },
-                { name: 'truck', path: 'assets/models/truck.glb' },
-                { name: 'flamingo', path: 'assets/models/flamingo.glb' },
-                { name: 'parrot', path: 'assets/models/parrot.glb' }
-            ];
-            
-            const baseUrl = window.location.href.split('/').slice(0, -1).join('/') + '/';
-            
-            modelFiles.forEach(model => {
-                gltfLoader.load(
-                    baseUrl + model.path,
-                    (gltf) => {
-                        loadedModels[model.name] = gltf.scene;
-                        console.log(`Loaded model: ${model.name}`);
-                    },
-                    undefined,
-                    (error) => {
-                        console.log(`Failed to load ${model.name}:`, error);
-                    }
-                );
-            });
-        }
-
         function createAudience() {
             audienceGroup = new THREE.Group();
             scene.add(audienceGroup);
             
-            // Load 3D models in background
-            loadModels();
-            
-            // Place audience on stadium stands
+            // Place audience on stadium stands - REDUCED for performance
             const standPositions = [];
             for (let section = 0; section < 4; section++) {
                 const startAngle = (section / 4) * Math.PI * 2;
-                for (let row = 0; row < 5; row++) {
-                    for (let col = 0; col < 12; col++) {
-                        if (Math.random() > 0.25) { // 75% occupancy
-                            const angle = startAngle + (col - 7.5) * 0.025;
-                            const r = 95 + row * 3;
+                for (let row = 0; row < 3; row++) {
+                    for (let col = 0; col < 8; col++) {
+                        if (Math.random() > 0.3) { // 70% occupancy - reduced
+                            const angle = startAngle + (col - 4) * 0.03;
+                            const r = 95 + row * 4;
                             const x = Math.cos(angle) * r;
                             const z = Math.sin(angle) * r;
-                            const y = 6 + row * 4;
+                            const y = 8 + row * 5;
                             standPositions.push({ x, y, z, angle, row });
                         }
                     }
                 }
             }
-            
-            // Add some in front stands too
-            for (let i = 0; i < 200; i++) {
-                const x = (Math.random() - 0.5) * 160;
-                const z = 115 + Math.random() * 20;
-                const y = 5 + Math.random() * 3;
-                standPositions.push({ x, y, z, angle: 0, row: 0 });
-            }
+            // Total: ~80 audience members max - much lighter!
             
             standPositions.forEach((pos, idx) => {
-                const person = createAudienceMember(idx);
+                const person = createSimpleAudienceMember(idx);
                 person.position.set(pos.x, pos.y, pos.z);
                 person.rotation.y = -pos.angle + Math.PI;
                 person.userData.phase = Math.random() * Math.PI * 2;
-                person.userData.speed = 0.5 + Math.random() * 1.5;
+                person.userData.speed = 0.3 + Math.random() * 0.8;
                 person.userData.baseY = pos.y;
                 person.userData.baseRotY = person.rotation.y;
-                person.userData.excitement = Math.random();
                 audienceGroup.add(person);
             });
         }
 
+        // Simplified audience member - just one box per person for performance
+        function createSimpleAudienceMember(seed) {
+            const g = new THREE.Group();
+            
+            // Use seed for consistent random values
+            const rand = (min, max) => {
+                seed = (seed * 9301 + 49297) % 233280;
+                return min + (seed / 233280) * (max - min);
+            };
+            
+            // Simple colored box as person (super fast rendering)
+            const colors = [0xff4444, 0x4444ff, 0x44ff44, 0xffff44, 0xff44ff, 0x44ffff, 0xffffff, 0x000000, 0xff8833, 0x8833ff];
+            const color = colors[Math.floor(rand(0, colors.length))];
+            
+            const mat = new THREE.MeshBasicMaterial({ color }); // BasicMaterial is faster than Standard
+            
+            // Body - single box
+            const body = new THREE.Mesh(
+                new THREE.BoxGeometry(1.2, 1.8, 0.8),
+                mat
+            );
+            body.position.y = 0.9;
+            g.add(body);
+            
+            // Head - smaller box on top
+            const headMat = new THREE.MeshBasicMaterial({ color: 0xffdbac });
+            const head = new THREE.Mesh(
+                new THREE.BoxGeometry(0.7, 0.7, 0.7),
+                headMat
+            );
+            head.position.y = 2.6;
+            g.add(head);
+            
+            return g;
+        }
+
+        // Old complex audience member - DISABLED for performance
         function createAudienceMember(seed) {
             // Try to use a loaded 3D model if available
             const modelNames = Object.keys(loadedModels);
             
+            // NO 3D models anymore - too heavy
+            return createSimpleAudienceMember(seed);
+            
+            /* DISABLED - Old complex version
             // 15% chance to use a 3D model if one is loaded
             if (modelNames.length > 0 && Math.random() < 0.15) {
                 const modelName = modelNames[Math.floor(Math.random() * modelNames.length)];
@@ -3140,17 +3142,24 @@
                     let moveX = dx / dist;
                     let moveZ = dz / dist;
                     
-                    // Check for nearby obstacles and handle collisions
+                    // Check for nearby obstacles and handle collisions - OPTIMIZED
                     if (obstaclesGroup && obstaclesGroup.children.length > 0) {
                         const marblePos = marble.mesh.position;
-                        for (let i = 0; i < obstaclesGroup.children.length; i++) {
+                        // Limit obstacle checks for performance
+                        const maxChecks = Math.min(obstaclesGroup.children.length, 10);
+                        
+                        for (let i = 0; i < maxChecks; i++) {
                             const obs = obstaclesGroup.children[i];
+                            if (!obs) continue;
+                            
                             const ox = marblePos.x - obs.position.x;
                             const oz = marblePos.z - obs.position.z;
-                            const obstacleDist = Math.sqrt(ox*ox + oz*oz);
+                            const obstacleDistSq = ox*ox + oz*oz;
                             
-                            // Skip if too far
-                            if (obstacleDist > 15) continue;
+                            // Skip if too far (use squared distance for performance)
+                            if (obstacleDistSq > 100) continue; // 10 unit radius
+                            
+                            const obstacleDist = Math.sqrt(obstacleDistSq);
                             
                             // Get obstacle radius based on its size
                             let obsRadius = 4;
@@ -3225,8 +3234,8 @@
                                 playCollision();
                             }
                             // Soft avoidance for nearby obstacles
-                            else if (obstacleDist < 15) {
-                                const pushStrength = (15 - obstacleDist) / 15 * 0.4;
+                            else if (obstacleDist < 10) {
+                                const pushStrength = (10 - obstacleDist) / 10 * 0.3;
                                 moveX -= (ox / obstacleDist) * pushStrength;
                                 moveZ -= (oz / obstacleDist) * pushStrength;
                             }
