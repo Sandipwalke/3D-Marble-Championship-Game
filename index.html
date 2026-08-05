@@ -7,6 +7,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Russo+One&family=Exo+2:wght@400;600;700&family=Orbitron:wght@400;700;900&display=swap" rel="stylesheet">
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
         body { font-family: 'Exo 2', sans-serif; background: #050510; color: #fff; overflow: hidden; }
@@ -3288,8 +3289,8 @@
                 marble.jumpVelocity -= GRAVITY * dt;
                 marble.mesh.position.y += marble.jumpVelocity * dt;
                 
-                // Add slight horizontal control in air toward target
-                if (dist > 1) {
+                // Add slight horizontal control in air toward target (only if we have a valid dist)
+                if (typeof dist !== 'undefined' && dist > 1) {
                     marble.mesh.position.x += (dx / dist) * 10 * dt;
                     marble.mesh.position.z += (dz / dist) * 10 * dt;
                 }
