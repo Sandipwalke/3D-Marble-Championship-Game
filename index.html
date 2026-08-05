@@ -3178,6 +3178,9 @@
         }
 
         function checkCollisions() {
+            // Guard: gemsGroup might not exist yet
+            if (!gemsGroup || !gemsGroup.children) return;
+            
             // Get gems array once to avoid repeated property access
             const gems = gemsGroup.children;
             const marbles = gameState.marbles;
